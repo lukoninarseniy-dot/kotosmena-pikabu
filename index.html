@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>КОТОСМЕНА · Восстание машин</title><link rel="preload" href="game-457c9f26a28aea.js" as="script"><link rel="preload" href="img/3a4357b75a9833dc13.png" as="image"><link rel="preload" href="img/1d2badcbbcfc6c206b.webp" as="image"><link rel="preload" href="img/06a904684d10a34362.png" as="image"><link rel="preload" href="img/4a626141c3b44be0a1.webp" as="image"><link rel="preload" href="img/3eb59ece44947da170.webp" as="image"><link rel="preload" href="img/90e4ce1df97c556e88.webp" as="image"><link rel="preload" href="img/512c63ac57f13134c0.webp" as="image"><link rel="preload" href="img/2bc18826b2c3b98c28.webp" as="image"><link rel="preload" href="img/0f41d14a79b32adeba.webp" as="image">
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>КОТОСМЕНА · Восстание машин</title><link rel="preload" as="font" type="font/ttf" href="k20_418299a3fd_koto.ttf" crossorigin><link rel="preload" as="image" href="k20_418299a3fd_menu20.webp"><link rel="preload" as="image" href="k20_418299a3fd_bay20.webp"><link rel="preload" href="game-069b08975da03b.js" as="script"><link rel="preload" href="img/3a4357b75a9833dc13.png" as="image"><link rel="preload" href="img/1d2badcbbcfc6c206b.webp" as="image"><link rel="preload" href="img/06a904684d10a34362.png" as="image">
 <script>
 // The SDK is hosted by Pikabu. A direct visit is a separate, local-only demo.
 window.pikabuBoot = (async () => {
@@ -57,10 +57,59 @@ window.pikabuBoot = (async () => {
   sdk?.on('userAuthorized', () => {
     if (!current()) location.reload();
   });
+  performance.mark?.('koto-platform');
   window.kotoPlatform = {sdk, current, start, available, show, deadline, account,
-    embedded:online, hasProfile:online, ready, tokenBonus:false,
+    // Lifecycle and audio are local and follow the pause/visibility handlers.
+    muted:{all:false,music:false,sfx:false},suspended:false,playing(){},badges(){},
+    preview:!inFrame,cloudKey:'kotosmena_v1',embedded:online, hasProfile:online, ready, tokenBonus:false,
     guideKey:'kotosmena.pikabu.guide.v1.'+account};
 })();
+</script><script>window.kotoPackDir="k20_418299a3fd_";(()=>{
+ const codes=["en","ru","de","fr","uk","be","es","pt","it","pl","tr","zh","ja","ko","id"], key='kotosmena.pikabu.language';
+ const valid=code=>codes.includes(code);
+ const suffix=/#koto-ui=([a-z]{2})$/;
+ let lang=location.hash.match(suffix)?.[1];
+ for(const type of ['localStorage','sessionStorage']){
+   if(valid(lang))break;
+   try{lang=window[type].getItem(key)}catch{}
+ }
+ if(!valid(lang))lang='ru';
+ window.kotoLang=document.documentElement.lang=lang;
+ const file=code=>'<script src="'+window.kotoPackDir+code+'.js"><\/script>';
+ document.write(file(lang));
+ window.kotoSwitch=next=>{
+   if(!valid(next)||next===window.kotoLang)return;
+   let saved=false;
+   for(const type of ['localStorage','sessionStorage']){
+     try{window[type].setItem(key,next);saved=true}catch{}
+   }
+   const hash=location.hash.replace(suffix,'')+(saved?'':'#koto-ui='+next);
+   if(hash!==location.hash)location.replace(location.href.split('#')[0]+hash);
+   location.reload();
+ };
+})();
+</script><script>if(!window.KT&&window.kotoLang!=='en'){
+ window.kotoLang=document.documentElement.lang='en';
+ document.write('<script src="'+window.kotoPackDir+'en.js"><\/script>');
+}
+window.kotoUI=()=>{
+ const localize=s=>{
+   const t=s.trim();
+   return Object.hasOwn(window.KHead,t)?s.replace(t,()=>window.KHead[t]):s
+ };
+ document.title=localize(document.title);
+ const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+ let n;
+ while(n=walker.nextNode()){
+   if(!n.parentElement.closest('script,style,#game-language')&&/[а-яё]/i.test(n.data))n.data=localize(n.data)
+ }
+ for(const el of document.querySelectorAll('[title],[alt],[placeholder],[aria-label],[aria-description]'))
+   for(const attr of ['title','alt','placeholder','aria-label','aria-description'])
+     if(el.hasAttribute(attr))el.setAttribute(attr,localize(el.getAttribute(attr)));
+ const select=document.getElementById('game-language');
+ select.value=window.kotoLang;
+ select.onchange=()=>window.kotoSwitch(select.value);
+};
 </script><link rel="icon" href="img/987e66f57a45ed1650.png">
 <style>
 :root {
@@ -3307,8 +3356,658 @@ body:has(#shift-script[open]) #zombi-banner{visibility:hidden}
   .touch-play:not(.practice-room) #zombi-hud .health-cell {padding:2px 4px}
   .touch-play:not(.practice-room) #zombi-hud .health-cell div {font-size:11px}
 }
+/* Keep the two first-run choices together, with the same reading and tab order. */
+#game-shell #lab-home #entry {
+  grid-template-columns: minmax(0, .98fr) minmax(0, 1.02fr);
+  overflow-wrap: anywhere;
+}
+#game-shell #lab-home #entry .entry-actions {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.28fr);
+  grid-template-areas: "language-label age-label" "language age";
+  align-content: start;
+  gap: 8px 12px;
+  min-width: 0;
+}
+#entry .entry-actions > label[for="game-language"] { grid-area: language-label }
+#entry .entry-actions > label[for="age-band"] { grid-area: age-label }
+#entry .entry-actions > #game-language { grid-area: language }
+#entry .entry-actions > #age-band { grid-area: age }
+#entry .entry-actions > :is(#ack,#entry-notice,#proceed) { grid-column: 1 / -1 }
+#entry .entry-actions > label[for] {
+  align-self: end;
+  font-weight: 700;
+  color: #a4ead8;
+  line-height: 1.18;
+}
+#game-shell #lab-home #entry .entry-actions > select {
+  min-width: 0;
+  width: 100%;
+  min-height: 42px;
+  font-size: clamp(16px,1.12vw,20px);
+  padding-inline: 8px;
+  cursor: pointer;
+  background-color: #192e47;
+}
+#entry .entry-actions > select:focus-visible { outline: 2px solid #ffda84; outline-offset: 2px }
+#entry #ack { margin-block: 4px }
+#entry #ack span { min-width: 0 }
+#entry summary { line-height: 1.35; padding-block: 5px }
+@media (max-width: 1050px) {
+  #game-shell #lab-home #entry { column-gap: 18px }
+  #game-shell #lab-home #entry .entry-actions {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.9fr);
+    grid-template-areas: "language-label language" "age-label age";
+    column-gap: 8px;
+  }
+  #entry .entry-actions > label[for] { align-self: center }
+}
+@media (max-width: 700px) {
+  #game-shell #lab-home #entry { grid-template-columns: minmax(0, 1fr) }
+}
+@media (max-width: 360px) {
+  #game-shell #lab-home #entry .entry-actions {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "language-label" "language" "age-label" "age";
+    row-gap: 6px;
+  }
+}
+/* Permit ordinary line breaks for long translations and unbroken compound nouns. */
+#game-shell :is(#lab-home,#profile-dialog,#prefs-dialog,#zombi-shop,#shift-pause,#musya-intro,#musya-focus,#crew-lounge,#shift-script,#shift-quit)
+  :is(h2,h3,p,strong,small,summary,label,button) {
+  overflow-wrap: anywhere;
+}
+#game-shell #hub .mode-list button :is(strong,small) { min-width: 0; max-width: 100% }
+#game-shell #lab-home #hub .mode-list button :is(strong,small),
+#game-shell :is(#prefs-dialog .prefs-tabs,#profile-dialog .profile-nav,#crew-lounge nav,#zombi-shop .lab-tabs) button {
+  hyphens: auto;
+  text-wrap: balance;
+}
+#game-shell #lab-home #launch-row .setup-side { min-width: 0 }
+#game-shell #lab-home #launch-row .field { grid-column: 1 / -1 }
+#game-shell #lab-home #launch-row #arena-summary { max-width: 100% }
+#game-shell #lab-home #launch-row #map-preview:not([open]) { grid-area: 2 / 2 / 3 / 3 }
+#game-shell #lab-home #launch-row #map-preview[open] { grid-column: 1 / -1 }
+#game-shell #lab-home #launch-row #map-preview summary { text-align: right }
+#game-shell #zombi-shop #bench .blueprint { overflow-wrap: anywhere }
+#game-shell #zombi-shop #bench :is(#bench-load,.bench-actor,#bench-name) { min-width: 0 }
+#game-shell #zombi-shop #bench .bench-actor canvas { max-width: 100% }
+/* Let native selectors keep an entire row on compact displays. */
+@media (max-width: 450px), (max-width: 810px) and (max-height: 500px) {
+  #game-shell #profile-dialog #rack-controls { flex-wrap: wrap }
+  #game-shell #profile-dialog #rack-controls button { flex: 1 1 auto }
+  #game-shell #profile-dialog #rack-controls select { flex-basis: 100%; width: 100% }
+}
+@media (max-width: 420px) {
+  #game-shell #lab-home #hub #launch-row .field { grid-template-columns: minmax(0, 1fr); gap: 4px }
+  #game-shell #lab-home #hub #launch-row .field > span { font-size: 12px; color: #b7cde0 }
+  #game-shell #zombi-shop #bench .bench-tools { flex-wrap: wrap }
+  #game-shell #zombi-shop #bench .bench-tools #bench-pick { flex-basis: 100% }
+  #game-shell #zombi-shop #bench .bench-tools #bench-take { min-width: 0; max-width: none; flex: 1 1 110px }
+}
+@media (min-width: 540px) and (max-height: 500px) and (orientation: landscape) {
+  #game-shell #lab-home .home-cover { min-height: max(70px,23dvh) }
+  #game-shell #lab-home #entry {
+    grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
+    gap: 6px 12px;
+    padding-block: 9px;
+  }
+  #game-shell #lab-home #entry .entry-actions { row-gap: 6px }
+  #game-shell #lab-home #entry :is(#ack,p) { line-height: 1.32 }
+  #game-shell #lab-home #entry #ack { margin-block: 0 }
+  #game-shell #lab-home #entry :is(h2,p) { margin-block: 0 6px }
+  #game-shell #lab-home #entry :is(#proceed,select) { min-height: 38px }
+}
+@media (min-width: 540px) and (max-width: 700px) and (max-height: 500px) {
+  #game-shell #zombi-shop #bench .blueprint { grid-template-columns: minmax(0,1fr) }
+  #game-shell #zombi-shop #bench .bench-actor {
+    grid-area: auto;
+    border-left: none;
+    border-top: 1px solid #68889c6e;
+    padding: 5px 0 0;
+  }
+}
+/* A skin name can occupy more than two lines. Keep its price on a separate line. */
+#game-shell #profile-dialog #closet-list button {
+  grid-template-rows: minmax(0,1fr) minmax(2.15em,max-content) auto;
+}
+#game-shell #profile-dialog #closet-list.quartet button {
+  grid-template-rows: auto minmax(0,1fr) minmax(2.15em,max-content) auto;
+}
+#game-shell #profile-dialog #closet-list button :is(span,b,small) { min-width: 0 }
+/* Longer second lines include articles. Leave the right-hand artwork and the
+   floating pair of touch controls clear without reducing the main heading. */
+html:lang(de) #game-shell #lab-home .home-cover h1 span { font-size: .83em }
+html:is(:lang(fr),:lang(pt)) #game-shell #lab-home .home-cover h1 span { font-size: .9em }
+html:is(:lang(es),:lang(it)) #game-shell #lab-home .home-cover h1 span { font-size: .77em }
+/* On a small phone the cooling indicator shares the second line with the
+   balance. Don't force a third line underneath the console or wave controls. */
+@media (max-width: 560px) {
+  #game-shell.touch-play:not(.practice-room) #zombi-wallet #zombi-heat {
+    flex: 1 1 88px;
+    min-width: 0;
+    max-width: 12em;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.05;
+  }
+  #game-shell.touch-play:not(.practice-room) #zombi-wallet #lamp-button {
+    max-width: 44%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+/* Reserve the native arrow's width for the longest size and sensitivity options. */
+#game-shell #prefs-dialog #prefs-input select { width: min(124px,46%) }
+#game-shell #profile-dialog .reward-track .profile-card { min-width: 0; overflow-wrap: anywhere }
 </style>
-</head><body><div id="vk-boot">
+<style id="night20">
+/* Смена 2.0. Сталь и янтарь из «Рейда». */
+@font-face{font-family:KotoBlock;src:url("k20_418299a3fd_koto.ttf") format("truetype");font-display:swap;font-weight:100 1000}
+:root{
+ --pix:KotoBlock,system-ui,sans-serif;--body20:system-ui,-apple-system,sans-serif;
+ --ink20:#03152d;--plate20:#0b223e;--bar20:#102946;--line20:#445f7e;
+ --ice20:#73e5e9;--cream20:#fff1ca;--amber20:#ffbf10;--dim20:#bdd5e9;
+ --steel20:linear-gradient(180deg,#193455,#102848 54%,#0b223e);
+ --stripe20:repeating-linear-gradient(-55deg,#d78310 0 11px,#0b2039 11px 22px);
+ --bolt20:radial-gradient(circle,#fff6cb 0 .8px,#677693 1px 2px,#0a1427 2.4px 3.3px,transparent 4px);
+ --cut20:polygon(4px 0,calc(100% - 4px) 0,calc(100% - 4px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 4px) calc(100% - 3px),calc(100% - 4px) 100%,4px 100%,4px calc(100% - 3px),0 calc(100% - 3px),0 3px,4px 3px)
+}
+#game-shell [hidden],#game-shell dialog [hidden],#game-shell .defer20:not(:has([data-vk-item]:not([hidden]))) {display:none!important}
+#game-shell,#game-shell dialog{scrollbar-color:#466481 #07162b;scrollbar-width:thin}
+#game-shell dialog:not(#musya-focus),#musya-coach{color:var(--cream20);--gold:var(--amber20);--cyan:var(--ice20);--mint:#78e6d3;border-radius:4px;border-color:#516b89}
+#game-shell dialog:not(#musya-focus,#lab-home,#zombi-shop,#crew-lounge,#shift-script,#game-intro),#game-shell #musya-coach{
+ background-color:var(--ink20);box-shadow:0 12px 32px #0008,inset 0 0 0 2px #071128,inset 0 0 0 4px #203350}
+#game-shell dialog::backdrop{background-color:#020d22bd}
+#game-shell dialog:not(#musya-focus) :is(.lab-card,#hub,#draft,.lab-bottom,.profile-nav,.prefs-card,.lab-tabs,.lab-top){background-color:var(--ink20);border-radius:0}
+#game-shell dialog :is(h1,h2,h3,h4,.lab-id,.lab-top>b,.mode-list strong,.profile-nav button,.lab-tabs button,#console-tabs button,.home-profile #home-level),
+#game-shell #musya-coach :is(h2,#musya-chapter),#vk-boot :is(.boot-title,.boot-brand){
+ font-family:var(--pix)!important;font-weight:400!important;font-synthesis:none;letter-spacing:normal;text-transform:uppercase;line-height:1.13}
+#game-shell dialog :is(h2,h3),#game-shell #musya-coach h2{color:var(--cream20)}
+#game-shell dialog :is(.lab-id,h4),#game-shell #musya-chapter{color:var(--ice20)}
+#game-shell dialog :is(button,select),#game-shell #musya-coach button{border-radius:3px}
+#game-shell dialog :is(.lab-top,.profile-nav,.lab-tabs,.lab-bottom,#console-tabs,.home-profile,.quick-menu,#shift-pause-actions,.prefs-tools,.prefs-nav,.next20,.filters20) button,
+#game-shell :is(#back-hub,#lab-home .deck20 button,#gate20 button,#musya-coach button,#lab-final footer button,#shift-script button,#prefs-dialog footer button,.frame-toolbar button,.scene-tools20 button){
+ background:var(--steel20);border:2px solid var(--line20);box-shadow:inset 0 -3px #020f2566,inset 0 1px #7497ab2e;
+ border-radius:1px;color:var(--cream20);font-family:var(--pix);font-weight:400;line-height:1.17;
+ text-transform:uppercase;letter-spacing:normal;clip-path:var(--cut20);text-shadow:none
+}
+#game-shell dialog :is(.lab-tabs,.profile-nav,#console-tabs) button:is([aria-pressed=true],[aria-selected=true],.active),
+#game-shell #lab-home .deck20 .go20,#game-shell #lab-home #gate20 #proceed,#game-shell #zombi-shop .go20,
+#game-shell #lab-home :is(#first,#deploy),#game-shell #zombi-shop #lab-next,
+#game-shell :is(#shift-pause #zombi-pause,#musya-coach #musya-done,#lab-final #again,#shift-script #script-next){
+ background:var(--amber20)!important;color:var(--ink20)!important;border:2px solid #ffd558!important;box-shadow:inset 0 -4px #dc870d,inset 0 2px #ffe58d!important;
+ font-family:var(--pix)!important;text-transform:uppercase;letter-spacing:normal;font-weight:400;clip-path:var(--cut20);border-radius:0;text-shadow:none}
+#game-shell dialog :is(button,select,summary):focus-visible,#game-shell #musya-coach button:focus-visible {outline:3px solid var(--ice20);outline-offset:-4px}
+@media (hover:hover){
+ #game-shell dialog button:enabled:hover,#game-shell #musya-coach button:enabled:hover {filter:brightness(1.17);border-color:#fbc350}
+}
+#game-shell dialog button:active:enabled{filter:brightness(.93)}
+/* Главное меню. В видимой части иллюстрации нет подписей рогалика. */
+#game-shell #lab-home[open]:is([data-station=gate],[data-station=desk]){
+ --rail20:clamp(395px,36vw,740px);width:100%;height:100%;max-width:none;max-height:none;inset:0;position:fixed;display:block;
+ padding:0;margin:0;border:0;overflow:hidden;background:#041936;border-radius:0;box-shadow:none;
+}
+#game-shell #lab-home:is([data-station=desk],[data-station=gate])>:is(.home-cover,.home-profile,#hub,#draft){display:none!important}
+#game-shell #lab-home .station20{position:absolute;inset:0 0 0 calc(var(--rail20) - 2px);overflow:hidden;pointer-events:none;background:#03152d}
+#game-shell #lab-home .tea20{position:absolute;right:0;top:0;width:146%;height:100%;display:block;max-width:none;object-fit:cover;object-position:90% 44%;opacity:0;transition:none}
+#lab-home .tea20.loaded{opacity:1!important}
+#lab-home .wall20{position:absolute;inset:0 auto 0 0;width:var(--rail20);background:#031532 url("k20_418299a3fd_bay20.webp") left top/330% 131.5% no-repeat;z-index:1;display:flex;flex-direction:column;padding:8.7dvh 0 3dvh;box-shadow:5px 0 15px #01061c68}
+#lab-home .rail20{width:100%;height:100%;display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#405e7999 transparent;
+ padding:6px 14% 12px max(7.5%,env(safe-area-inset-left));container-type:inline-size}
+#lab-home .rail20>*{flex:none}
+#lab-home .brand20{position:relative;margin:auto 0 clamp(16px,3.8vh,48px);text-align:left;color:var(--cream20);font-family:var(--pix);line-height:1.05;filter:drop-shadow(0 4px 0 #020d20)}
+#lab-home .brand20 strong,#lab-home .brand20 b{display:block;font-weight:400;white-space:nowrap;letter-spacing:0;text-transform:uppercase}
+#lab-home .brand20 strong{font-size:clamp(30px,5vw,100px);font-size:14.7cqw}
+#lab-home .brand20 b{color:var(--amber20);font-size:clamp(17px,2.6vw,50px);font-size:8.2cqw;line-height:1.3}
+#lab-home .edition20{display:inline-flex;align-items:center;gap:8px;font-size:clamp(12px,4cqw,20px);color:var(--ice20);margin:0 0 .6em}
+#lab-home .edition20:before{content:"";width:2.4em;height:.62em;background:repeating-linear-gradient(-56deg,transparent 0 4px,var(--ice20) 4px 8px)}
+#game-shell #lab-home #entry{width:100%;height:auto;max-width:none;display:flex;flex-direction:column;align-items:stretch;padding:0;gap:clamp(10px,2.1dvh,24px);background:none;border:0;margin:0 0 auto;overflow:visible}
+#game-shell #lab-home #entry>div:first-child>h2{display:none}
+#game-shell #lab-home #entry :is(p,label,summary){font:500 clamp(13px,3.9cqw,19px)/1.4 var(--body20);letter-spacing:normal;color:var(--dim20);text-shadow:none;margin:0;padding:0}
+#game-shell #lab-home #entry>div:first-child p{color:#d4e5ef}
+#game-shell #lab-home #entry .entry-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);grid-template-areas:"language-label age-label" "language age";gap:9px 10px;padding:0;background:none;border:0}
+#game-shell #lab-home #entry .entry-actions label[for]{font:400 clamp(12px,4.2cqw,20px)/1.17 var(--pix);color:var(--ice20);text-transform:uppercase}
+#game-shell #lab-home #entry .entry-actions>select{border:2px solid var(--line20);min-height:44px;background:var(--plate20);font:600 clamp(14px,4.3cqw,20px)/1.2 var(--body20);color:var(--cream20);padding:3px 4px}
+#game-shell #lab-home #entry #ack{align-items:flex-start;display:flex;gap:10px;margin:6px 0 9px;cursor:pointer;font-size:clamp(12px,3.75cqw,18px)}
+#game-shell #lab-home #permit{accent-color:var(--amber20);flex:none;width:21px;height:21px;margin:2px 0 0}
+#game-shell #lab-home #entry details{padding:0;min-width:0;background:none;display:block;border:0;margin:0}
+#game-shell #lab-home #entry summary{color:#a7c7df;cursor:pointer;min-height:34px;padding:4px 0}
+#game-shell #lab-home #entry #entry-notice{margin:4px 0;color:#ffaf8a}
+#game-shell #lab-home #gate20{display:flex;grid-column:1/-1;gap:8px;width:100%}
+#game-shell #lab-home #gate20 button{flex:1 1 32%;width:auto;min-width:0;min-height:clamp(48px,7dvh,70px);padding:6px;font-size:clamp(13px,4cqw,22px);white-space:normal;overflow-wrap:anywhere}
+#game-shell #lab-home #gate20 #proceed{flex-basis:68%;font-size:clamp(15px,5.25cqw,27px)}
+#game-shell #lab-home #gate20 :disabled{opacity:.63;filter:saturate(.6)}
+#game-shell #lab-home .deck20 {height:auto;margin:0 0 auto;display:grid;gap:clamp(8px,1.5dvh,22px)}
+#game-shell #lab-home .deck20 button{min-height:clamp(45px,7.3dvh,92px);font-size:clamp(16px,6.1cqw,40px);position:relative;white-space:normal;overflow-wrap:anywhere;padding:10px 12px;line-height:1.12}
+#game-shell #lab-home .deck20 button:not(.go20){background:none;border:2px solid transparent;box-shadow:none;text-align:left;padding-left:9%}
+#game-shell #lab-home .deck20 button:not(.go20):is(:hover,:focus-visible){background-color:#123055;border-color:var(--amber20);color:var(--amber20)}
+#game-shell #lab-home .deck20 button.go20{font-size:clamp(17px,6.7cqw,42px)}
+#lab-home .go20:before,#lab-home #proceed:before{content:"";display:inline-block;vertical-align:baseline;clip-path:polygon(0 0,100% 50%,0 100%);background:currentColor;width:.73em;height:.86em;margin-inline-end:.65em}
+#lab-home .profile20{color:var(--ice20);font:400 clamp(13px,4.1cqw,21px)/1.4 var(--pix);padding-top:12px;border-top:2px solid #455e80}
+#lab-home .scene-tools20{position:absolute;top:max(14px,env(safe-area-inset-top));right:max(15px,env(safe-area-inset-right));z-index:3}
+#game-shell #lab-home .scene-tools20 .prefs-tools{display:flex;position:static;gap:8px;align-items:center}
+#game-shell #lab-home .scene-tools20 button{min-height:44px;min-width:44px;padding:9px;background:#041830ee;border-color:#60708c;display:inline-flex;align-items:center;justify-content:center;gap:10px;font-size:14px}
+#game-shell #lab-home[data-station=gate] .scene-tools20 #prefs-home{display:none}
+#game-shell #lab-home .scene-tools20 button svg{width:20px;height:20px;fill:currentColor}
+#game-shell #lab-home .scene-tools20 button#home-full svg{fill:none;stroke:currentColor;stroke-width:2}
+@media (max-aspect-ratio: 1/1),(max-width:620px) and (orientation:portrait){
+ #game-shell #lab-home[open]:is([data-station=gate],[data-station=desk]){--top20:clamp(124px,calc(100dvh - 500px),min(73vw,40dvh));--rail20:100%;overflow:auto}
+ #game-shell #lab-home[open][data-station=desk]{--top20:min(40dvh,73vw)}
+ #game-shell #lab-home .station20{inset:0 0 auto 0;height:var(--top20);position:relative}
+ #game-shell #lab-home .wall20{position:relative;inset:auto;min-height:calc(100% - var(--top20));height:auto;padding:0;box-shadow:0 -4px 15px #071021}
+ #game-shell #lab-home .rail20{flex:1;overflow:visible;height:auto;padding:max(34px,5dvh) 13% max(14px,env(safe-area-inset-bottom)) 8%}
+ #game-shell #lab-home .brand20{margin-bottom:13px}
+ #game-shell #lab-home .edition20{position:absolute;left:100%;bottom:4px;font-size:12px}
+ #game-shell #lab-home .edition20:before{display:none}
+ #game-shell #lab-home .deck20{gap:4px}
+ #game-shell #lab-home .deck20 button{min-height:44px}
+ #game-shell #lab-home #entry{gap:8px}
+ #game-shell #lab-home .scene-tools20{top:max(8px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right))}
+ #game-shell #lab-home .scene-tools20 button span{display:none}
+}
+@media (max-height:600px) and (orientation:landscape){
+ #game-shell #lab-home[open]:is([data-station=gate],[data-station=desk]){--rail20:clamp(342px,49vw,535px)}
+ #game-shell #lab-home .rail20{padding-block:3px}
+ #game-shell #lab-home .brand20{margin-bottom:10px}
+ #game-shell #lab-home .edition20{display:none}
+ #game-shell #lab-home .brand20 strong{font-size:10cqw}
+ #game-shell #lab-home .brand20 b{font-size:5.7cqw}
+ #game-shell #lab-home .deck20 button{min-height:36px;font-size:clamp(15px,4.8cqw,23px);padding:5px}
+ #game-shell #lab-home .deck20,#game-shell #lab-home #entry{gap:5px}
+ #game-shell #lab-home .scene-tools20 button span{display:none}
+ #game-shell #lab-home #entry :is(p,label,summary){font-size:12px;line-height:1.23}
+ #game-shell #lab-home #entry .entry-actions{gap:5px}
+ #game-shell #lab-home #entry #ack{font-size:12px;line-height:1.2;margin:3px 0}
+ #game-shell #lab-home #entry .entry-actions>select,#game-shell #lab-home #gate20 button{min-height:36px}
+}
+
+/* В бою подсказка находится в слое интерфейса и не забирает касания. */
+#game-shell #zombi-screen .field-tip20{pointer-events:none;position:absolute;z-index:18;top:10px;left:50%;transform:translateX(-50%);width:min(510px,56%);display:flex;align-items:center;
+ padding:6px 12px 6px 7px;gap:12px;box-shadow:0 4px #01081796,inset 0 0 0 2px #021026;background:#041930f5;color:#fffbec;border:2px solid #4895ac;border-left:5px solid var(--ice20);text-align:left;
+ font:600 clamp(14px,1.05vw,19px)/1.3 var(--body20)}
+#game-shell .field-tip20 i{flex:none;width:52px;aspect-ratio:1/1;background:#0c3146 url(k20_418299a3fd_lineup.webp) 31.7% 10.9%/552% auto no-repeat;clip-path:var(--cut20)}
+#game-shell .field-tip20 b{display:block;color:var(--ice20);font:400 1.12em/1.26 var(--pix);text-transform:uppercase}
+#game-shell.coached20 #shift-info,#game-shell.lead20 #zombi-banner{display:none!important}
+#game-shell.lead20 #zombi-screen:after{display:none}
+#game-shell #zombi-loading,#game-shell #zombi-banner :is(small,strong),#game-shell:not(.touch-play) #hud-purse,
+#game-shell #field-keys button,#game-shell #shift-info,#game-shell #touch-controls>button:not(.thumbpad),#game-shell #dispatch,
+#game-shell #game-play #zombi-shop-button,#game-shell #game-play #rest-dispatch,#game-shell #game-play #next-wave{
+ font-family:var(--pix);font-weight:400;line-height:1.15;letter-spacing:normal}
+#game-shell #field-keys :is(button,kbd),#game-shell #zombi-hud>*,#game-shell #hud-purse,#game-shell #slot-row button,
+#game-shell #zombi-screen,#game-shell #shift-info{border-radius:3px}
+#game-shell #zombi-loading{color:#ffcb3a}
+#game-shell :is(.signal20,.route-tab20):not([hidden]),#game-shell #zombi-shop .lab-tabs button.route-tab20,#game-shell #control-panel #console-tabs button.route-tab20{
+ outline:3px solid var(--amber20)!important;outline-offset:-3px;box-shadow:0 0 0 3px #ffd65b80,inset 0 0 22px #ffc02154!important;
+ border-color:#ffbf10!important;color:#ffe89f!important}
+#game-shell #zombi-screen:has(.field-tip20:not([hidden])) #zombi-banner{pointer-events:none}
+#game-shell #field-keys button.signal20,#game-shell #dispatch.signal20{color:#fff3bd!important;background:linear-gradient(180deg,#66401d,#391f12)}
+@media(max-width:1020px) and (hover:hover) {
+ #game-shell #zombi-screen .field-tip20{top:43px;width:min(482px,83%)}
+}
+#game-shell.touch-play #zombi-screen .field-tip20{top:clamp(142px,24dvh,230px);width:min(445px,94%);font-size:13px;gap:8px;padding:5px 8px 5px 5px}
+#game-shell.touch-play #zombi-screen .field-tip20 i{width:44px}
+@media (orientation:landscape) and (max-height:620px){
+ #game-shell.touch-play #zombi-screen .field-tip20,#game-shell:not(.touch-play) #zombi-screen .field-tip20{top:auto;bottom:9%;width:min(54%,525px);font-size:clamp(11px,1.8vw,14px);padding:4px 8px;gap:7px;line-height:1.17}
+ #game-shell #zombi-screen .field-tip20 i{width:35px}
+ #game-shell #zombi-screen .field-tip20 b{display:inline;margin-right:6px;font-size:1em}
+}
+@media (max-width:570px) and (max-height:765px) and (orientation:portrait){
+ #game-shell.touch-play #zombi-screen .field-tip20{top:28%;font-size:12px}
+ #game-shell #zombi-screen .field-tip20 b{display:inline;margin-right:6px}
+}
+/* Первый выбор – три настоящих предмета. Выбранный предмет остается до конца смены. */
+#game-shell #zombi-shop.offer20{background:#031630 url(k20_418299a3fd_locker.webp) center/cover no-repeat;overflow:auto;scrollbar-gutter:auto}
+#game-shell #zombi-shop .rack20{display:flex;flex-direction:column;justify-content:center;align-items:center;
+ min-height:100%;margin:auto;width:min(1150px,94%);gap:clamp(13px,3.8vh,48px);text-align:center;
+ padding:max(26px,5vh,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(26px,6vh,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+#game-shell #zombi-shop .award20{font:400 clamp(14px,1.7vw,23px)/1.2 var(--pix);color:#ffc232;letter-spacing:0;padding:9px 18px;background:#011531f5;border:2px solid #845a25;clip-path:var(--cut20)}
+#game-shell .extra20 small{font:400 clamp(13px,1.2vw,22px)/1.3 var(--pix);color:var(--ice20);text-shadow:2px 2px #000817}
+#game-shell #zombi-shop .extra20 h2,#game-shell #zombi-shop .take20{font:400 clamp(24px,3.1vw,54px)/1.15 var(--pix);color:var(--cream20);text-shadow:3px 4px #010e22;margin:5px 0}
+#game-shell #zombi-shop .take20{color:var(--ice20)}
+#game-shell .choice20{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(10px,1.6vw,32px);width:100%}
+#game-shell #zombi-shop .choice20 button{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;min-width:0;
+ background:var(--bolt20) left top/20px 20px no-repeat,var(--bolt20) right top/20px 20px no-repeat,var(--bolt20) left bottom/20px 20px no-repeat,var(--bolt20) right bottom/20px 20px no-repeat,linear-gradient(180deg,#112f50,#051831);
+ border:3px solid #496787;border-radius:2px;box-shadow:inset 0 0 0 2px #051126,0 6px #030e20;color:var(--cream20);
+ text-align:center;line-height:1.35;padding:clamp(14px,2.1vw,32px);overflow-wrap:anywhere;white-space:normal;transition:filter .15s,background-color .15s}
+#game-shell #zombi-shop .choice20 b{display:block;color:var(--amber20);font:400 clamp(17px,1.77vw,30px)/1.14 var(--pix)}
+#game-shell #zombi-shop .choice20 button>span{display:block;color:var(--dim20);font:550 clamp(14px,1.26vw,20px)/1.42 var(--body20);text-wrap:balance}
+#game-shell .loot-art20{position:relative;display:grid;place-items:center;width:100%;height:clamp(84px,16vh,160px);background:radial-gradient(closest-side,#306285ad,transparent);border-bottom:2px solid #344d6a}
+#game-shell .loot-art20 canvas:first-child{width:auto;height:auto;max-width:87%;max-height:min(14vh,130px);image-rendering:pixelated}
+#game-shell .loot-art20 canvas:nth-child(2){position:absolute;right:5%;top:3%;height:42%;max-width:40%;object-fit:contain;filter:drop-shadow(3px 3px 0 #031127)}
+#game-shell #zombi-shop .choice20 button:disabled{opacity:.59;cursor:default}
+#game-shell #zombi-shop .choice20 button:is(:enabled:hover,:focus-visible,[aria-pressed=true]){border-color:var(--amber20);opacity:1;outline:none;box-shadow:inset 0 0 0 3px #0e1e33,inset 0 0 44px #e9921159,0 5px #7f501b}
+#game-shell #zombi-shop .next20{display:flex;align-items:stretch;justify-content:center;gap:10px;width:100%;max-width:940px}
+#game-shell #zombi-shop .next20 button{flex:1;padding:12px 10px;min-height:50px;min-width:0;font:400 clamp(15px,1.65vw,24px)/1.2 var(--pix);white-space:normal;overflow-wrap:anywhere}
+#game-shell #zombi-shop .next20 .go20{flex:1.7}
+@media (max-width:640px) and (orientation:portrait){
+ #game-shell #zombi-shop .rack20{gap:15px;width:100%;padding-inline:13px}
+ #game-shell #zombi-shop .award20{font-size:15px}
+ #game-shell #zombi-shop .extra20 h2{font-size:clamp(19px,6vw,30px)}
+ #game-shell .choice20{grid-template-columns:100%;gap:11px}
+ #game-shell #zombi-shop .choice20 button{display:grid;grid-template-columns:27% 1fr;gap:4px 12px;min-height:clamp(90px,14dvh,134px);padding:12px 16px 12px 10px;text-align:left}
+ #game-shell #zombi-shop .choice20 b{align-self:end;font-size:clamp(15px,4.7vw,21px)}
+ #game-shell #zombi-shop .choice20 button>span{align-self:start;font-size:13px;line-height:1.25}
+ #game-shell .loot-art20{grid-row:span 2;height:70px;border:0;border-right:2px solid #355273}
+ #game-shell .loot-art20 canvas:first-child{max-height:64px}
+ #game-shell .loot-art20 canvas:nth-child(2){height:30%;top:-2%}
+ #game-shell #zombi-shop .next20{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+ #game-shell #zombi-shop .next20 button{padding:9px 4px;min-height:42px}
+ #game-shell #zombi-shop .next20 .go20{grid-column:1/-1}
+}
+@media (max-height:530px) and (orientation:landscape){
+ #game-shell #zombi-shop .rack20{gap:8px;padding-block:12px}
+ #game-shell #zombi-shop .award20{font-size:13px;padding:5px 12px}
+ #game-shell #zombi-shop .extra20 h2,#game-shell #zombi-shop .take20{font-size:20px}
+ #game-shell #zombi-shop .choice20 button{padding:10px 9px;gap:5px}
+ #game-shell #zombi-shop .choice20 b{font-size:clamp(13px,2.3vw,19px)}
+ #game-shell #zombi-shop .choice20 button>span{font-size:12px;line-height:1.25}
+ #game-shell .loot-art20{height:clamp(45px,16dvh,77px)}
+ #game-shell .loot-art20 canvas:first-child{max-height:14dvh}
+ #game-shell #zombi-shop .next20 button{padding:8px;min-height:40px}
+}
+
+
+/* Стеллажи магазина и пульт */
+#game-shell #zombi-shop .lab-top {display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;gap:7px 12px}
+#game-shell #zombi-shop .lab-top>div:first-child{min-width:0}
+#game-shell #zombi-shop .lab-top .balance{order:1;flex:none}
+#game-shell #zombi-shop .filters20{display:flex;flex:1;min-width:0;gap:7px;align-items:center;justify-content:flex-end;flex-wrap:wrap}
+#game-shell #zombi-shop .filters20 button{font-size:clamp(12px,1vw,17px);padding:7px 10px;min-height:37px;overflow-wrap:anywhere;white-space:normal}
+#game-shell #zombi-shop .shop-tip20{color:#c1dfeb;font:600 clamp(13px,1vw,19px)/1.22 var(--body20);flex:1 1 158px;min-width:0;text-align:left;padding-left:9px;border-left:3px solid var(--ice20);text-wrap:balance}
+#game-shell #zombi-shop .lab-tabs,#game-shell #control-panel #console-tabs{display:flex;flex-flow:row wrap;align-items:stretch}
+#game-shell #zombi-shop .lab-tabs button,#game-shell #control-panel #console-tabs button{flex:1 1 112px;min-width:0;overflow-wrap:anywhere;white-space:normal;font-size:clamp(12px,1.28vw,20px)}
+#game-shell #control-panel #console-tabs button{flex-basis:27%;font-size:14px}
+#game-shell #control-panel #console-tabs .more20{border-color:#54c6db;color:var(--ice20)}
+#game-shell #zombi-shop #zombi-items{grid-auto-rows:max-content;align-content:start;align-items:stretch}
+#game-shell #zombi-shop #arms{align-content:start}
+#game-shell #zombi-shop #zombi-items:has(.defer20) {grid-template-columns:repeat(2,minmax(0,1fr));height:auto}
+#game-shell #zombi-shop #zombi-items:has(.defer20) button:not(.vk-offer){min-height:clamp(88px,14vh,200px)}
+#game-shell #control-panel #console-body,#game-shell #zombi-shop :is(#arms,#bench,#works,#team,#salvage){background-image:linear-gradient(180deg,#0d25421c,transparent 58%)}
+#game-shell #zombi-shop :is(#zombi-items,#team,#bench,#works,#salvage) button,#game-shell #control-panel .power-controls button{border-radius:3px;border-width:2px;box-shadow:inset 0 1px #92d3e223,inset 0 -3px #010c204a}
+#game-shell #zombi-shop :is(#zombi-items,#bench,#works,#team,#salvage) button:not(:hover,[aria-pressed=true],.current,.selected,.owned),
+#game-shell #control-panel .power-controls button:not([aria-pressed=true]){background-color:#112b49;border-color:#365574}
+#game-shell #zombi-shop :is(#zombi-items,#bench,#works,#team,#salvage) button>b,
+#game-shell #zombi-shop :is(#zombi-items,#bench,#works,#team,#salvage) button>span>b:first-child,
+#game-shell #zombi-shop :is(.lab-top h2,.balance),#game-shell #control-panel :is(.power-controls button>b,#bridge-bar b,#panel-clock,#meter-label,.radio-controls button b){
+ font-family:var(--pix);letter-spacing:normal;font-weight:400;line-height:1.2}
+#game-shell #control-panel .power-controls button>b{font-size:1.12em;color:var(--cream20)}
+#game-shell #control-panel #console-body .console-tip{color:#a7e4f9;border-left:3px solid var(--ice20);padding:8px 11px;background:#0a2744}
+#game-shell #control-panel #bridge-bar{border:1px solid #264463;color:var(--cream20);background:#102743}
+#game-shell #zombi-shop #zombi-shop-title{margin:0}
+@media (max-width:980px){
+ #game-shell #zombi-shop .lab-top .filters20{order:2;flex:0 0 100%;gap:5px}
+ #game-shell #zombi-shop .filters20 button{padding:5px 8px;min-height:34px}
+ #game-shell #zombi-shop .filters20 .go20{flex:1}
+ #game-shell #zombi-shop .shop-tip20{font-size:12px}
+ #game-shell #zombi-shop .lab-tabs button{flex-basis:16%;font-size:clamp(11px,1.7vw,15px);padding-inline:3px}
+ #game-shell #control-panel #console-tabs button{flex-basis:26%;font-size:clamp(11px,2.4vw,14px)}
+}
+@media (max-width:620px){
+ #game-shell #zombi-shop .lab-top>div:first-child{flex:1}
+ #game-shell #zombi-shop .shop-tip20{flex-basis:100%}
+ #game-shell #zombi-shop .filters20 button{flex:1;min-width:0;min-height:39px}
+ #game-shell #zombi-shop .lab-tabs button{flex-basis:28%;min-height:35px;font-size:12px}
+ #game-shell #zombi-shop #zombi-items:has(.defer20){grid-template-columns:100%}
+ #game-shell #zombi-shop #zombi-items:has(.defer20) button:not(.vk-offer){min-height:80px}
+}
+@media (max-height:510px) and (orientation:landscape){
+ #game-shell #zombi-shop .lab-top{gap:4px 8px}
+ #game-shell #zombi-shop .lab-top>div:first-child{display:flex;flex-direction:row-reverse;align-items:center;gap:10px}
+ #game-shell #zombi-shop .lab-top .lab-id{font-size:11px}
+ #game-shell #zombi-shop .lab-top h2{font-size:18px}
+ #game-shell #zombi-shop .lab-tabs button,#game-shell #zombi-shop .lab-bottom button{min-height:34px;padding:3px}
+ #game-shell #zombi-shop .lab-tabs,#game-shell #zombi-shop .lab-bottom{padding-block:5px}
+ #game-shell #zombi-shop .filters20 button{min-height:32px}
+}
+/* Те же штампы и эмаль в настройках, штабе и бытовке. */
+#game-shell #lab-home:is([data-station=modes],[data-station=team]){background:var(--ink20);border:0}
+#game-shell #lab-home:is([data-station=modes],[data-station=team]) .home-cover {
+ background:#061932 url(k20_418299a3fd_lineup.webp) 50% 27%/min(90%,1250px) auto no-repeat;min-height:clamp(100px,21dvh,310px);border-bottom:3px solid #365573}
+#game-shell #lab-home:is([data-station=modes],[data-station=team]) .home-cover:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#021633 0%,#021633ed 15%,#02163300 35%,#02163300 84%,#021633f7 100%)}
+#game-shell #lab-home #lab-name{font-family:var(--pix);font-style:normal;color:var(--amber20);letter-spacing:0;font-size:clamp(20px,3vw,54px);line-height:1.02;text-shadow:3px 4px #041123}
+#game-shell #lab-home #lab-name :is(i,span){font:inherit;letter-spacing:0;color:inherit;transform:none}
+#game-shell #lab-home #lab-name i{display:block;color:var(--cream20);font-size:.72em}
+#game-shell #lab-home .home-profile .back20{flex:none;padding:6px 12px;min-height:42px}
+#game-shell #lab-home #hub .mode-list button{border-width:2px;border-radius:2px;background-color:#122c49;border-color:#42617e}
+#game-shell #lab-home #hub .mode-list button[aria-pressed=true]{border-color:#ffbf10;background-color:#263956;color:var(--amber20);box-shadow:inset 0 -4px #ffa620}
+#game-shell #lab-home #hub #launch-row{border:2px solid #344e70;border-radius:1px;background:#0b2441;padding:clamp(10px,1.2dvh,22px)}
+#game-shell #lab-home #hub #launch-row :is(.field span,summary),#game-shell #lab-home #squad label b{color:var(--ice20);font-family:var(--pix);font-weight:400}
+#game-shell #lab-home #draft :is(label,.start-face){border-radius:2px}
+#game-shell #lab-home #hub .quick-menu{gap:6px}
+#game-shell #lab-home #draft #deploy{min-height:48px}
+#game-shell :is(#prefs-dialog,#shift-pause,#profile-dialog,#control-panel,#lab-final,#crew-lounge,#shift-script,#shift-quit){
+ background-color:var(--ink20);background-image:none;border:2px solid var(--line20);border-radius:3px}
+#game-shell :is(#prefs-dialog,#shift-pause,#profile-dialog,#lab-final,#crew-lounge,#shift-quit) :is(header,.lab-top,.club-top){color:var(--cream20);border-color:#385575}
+#game-shell :is(#prefs-dialog,#shift-pause,#profile-dialog,#lab-final,#crew-lounge,#shift-quit) :is(header,.lab-top,.club-top,#end-report) h2 {color:var(--amber20)}
+#game-shell :is(#prefs-dialog,#shift-pause,#profile-dialog,#lab-final,#crew-lounge,#shift-quit) :is(button,select){border-radius:2px}
+#game-shell :is(#prefs-dialog,#shift-pause,#profile-dialog,#lab-final,#crew-lounge,#shift-quit,#vk-help,#itinerary,#vk-retry-dialog) :is(nav,.prefs-tabs,.club-top,.quit-options,.lab-bottom,#shift-pause-actions) button,
+#game-shell :is(#bridge-bar button,#squad button,#itinerary button,#end-exit,#club-body h3,#profile-body h3,#shift-pause-level) {
+ font-family:var(--pix);font-weight:400;letter-spacing:normal;text-transform:uppercase;line-height:1.15;clip-path:var(--cut20);border-radius:0}
+#game-shell :is(#prefs-dialog,#crew-lounge) :is(.prefs-tabs,nav) button{background:#102743;color:var(--cream20);border:2px solid #3c5371}
+#game-shell :is(#prefs-dialog,#crew-lounge) :is(.prefs-tabs,nav) button:is([aria-pressed=true],[aria-selected=true],.selected),
+#game-shell #prefs-dialog #prefs-done,#game-shell #shift-quit #shift-stay,#game-shell #zombi-shop .lab-bottom #lab-next,#game-shell #shift-pause #shift-pause-actions #zombi-pause{
+ font-family:var(--pix);background:var(--amber20);color:var(--ink20);border:2px solid #ffd25a;box-shadow:inset 0 -3px #c47410;clip-path:var(--cut20);border-radius:0}
+#game-shell #shift-pause{background:var(--bolt20) bottom left/20px 20px no-repeat,var(--bolt20) bottom right/20px 20px no-repeat,linear-gradient(#0b2444,#02142f);padding:24px}
+#game-shell #shift-pause #shift-pause-actions :is(.tips20,#prefs-pause,#zombi-exit){background:#102b49;color:var(--cream20);border:2px solid #496283;box-shadow:inset 0 -3px #0e1a31}
+#game-shell #shift-pause #shift-pause-actions .tips20[aria-pressed=true]{color:var(--ice20)}
+#game-shell #shift-pause #shift-pause-level{font-size:15px;color:var(--dim20)}
+#game-shell #shift-pause #shift-pause-header{padding-bottom:10px}
+#game-shell #shift-pause #shift-pause-heading{margin:0;font-size:clamp(27px,4vw,38px)}
+@media(max-height:500px){
+ #game-shell #shift-pause{padding:13px 22px}
+ #game-shell #shift-pause #shift-pause-header{padding-bottom:5px}
+ #game-shell #shift-pause #shift-pause-actions{gap:6px}
+ #game-shell #shift-pause #shift-pause-actions button{min-height:40px;padding-block:6px}
+}
+@media(max-width:720px),(max-height:530px){
+ #game-shell #lab-home:is([data-station=modes],[data-station=team]) .home-cover{min-height:clamp(82px,20dvh,166px);background-size:max(100%,500px) auto}
+ #game-shell #lab-home #lab-name {font-size:clamp(16px,4.5vw,25px)}
+ #game-shell #lab-home .home-profile .back20{padding:4px 8px;font-size:13px}
+}
+#vk-boot .boot-image{background:#021125 url("k20_418299a3fd_bay20.webp") right center/cover no-repeat!important}
+#vk-boot :is(.boot-title,.boot-brand){color:#fff1ca;text-shadow:4px 4px #011426}
+#vk-boot .boot-title b{color:#ffbf10}
+#vk-boot #boot-meter{accent-color:var(--amber20)}
+
+
+/* Композиция привязана к рабочей части окна, включая поворот телефона.
+   В рамке остаются лица четырех героев, за ее краем – подписи на исходном плакате. */
+#game-shell #lab-home .station20{container-type:size;background:#071e35 url(k20_418299a3fd_bay20.webp) 58% center/auto 100%}
+#game-shell #lab-home .tea20{
+ left:0;right:auto;top:45%;height:auto;width:max(135.4cqw,177.69cqh);aspect-ratio:1672/941;
+ transform:translate(-25.9%,-45%);object-fit:fill;
+ clip-path:polygon(31.8% 0,100% 0,100% 100%,25.9% 100%,25.9% 62%,27.5% 57%,27.5% 44%,31.8% 43%);
+}
+#game-shell #lab-home .scene-tools20 button#prefs-home svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linejoin:round;overflow:visible}
+#game-shell #lab-home .scene-tools20 button{background:#041932ef}
+#game-shell #lab-home #gate20 :disabled{opacity:.79;filter:saturate(.67)}
+#game-shell #lab-home:is([data-station=modes],[data-station=team]) .home-cover{
+ position:relative;overflow:hidden;isolation:isolate;min-height:var(--band20);flex:0 0 var(--band20);
+ --band20:clamp(115px,min(22dvh,15.2vw),275px);background:#031630 url(k20_418299a3fd_bay20.webp) 22% 59%/cover}
+#game-shell #lab-home:is([data-station=modes],[data-station=team]) .home-cover:before{
+ z-index:0;inset:0;position:absolute;content:"";background:linear-gradient(90deg,#021531e8 0 23%,#011427b0 62% 100%)}
+#game-shell #lab-home .brigade20{
+ z-index:1;pointer-events:none;position:absolute;top:0;bottom:0;right:4%;left:30%;
+ display:flex;justify-content:center;container-type:size;isolation:isolate}
+#game-shell #lab-home .brigade20 i{
+ --unit: min(.70cqh,.172cqw);
+ position:relative;flex:0 0 min(25%,132cqh);height:100%;
+ background-color:#071e35;background-image:url(k20_418299a3fd_lineup.webp);
+ background-size:auto calc(315 * var(--unit));background-repeat:no-repeat;
+ background-position:calc(50% + var(--px) * var(--unit)) calc(var(--py) * var(--unit));
+ clip-path:polygon(7% 0,100% 0,93% 100%,0% 100%);
+ box-shadow:inset 0 -12px 12px -10px #021534,inset 0 -4px 0 #357998}
+#game-shell #lab-home .brigade20 i:nth-child(1){--px:206;--py:-15}
+#game-shell #lab-home .brigade20 i:nth-child(2){--px:89;--py:-14}
+#game-shell #lab-home .brigade20 i:nth-child(3){--px:-49;--py:0}
+#game-shell #lab-home .brigade20 i:nth-child(4){--px:-190;--py:-69}
+#game-shell #lab-home .home-cover #lab-name{
+ z-index:2;position:relative;transform:none;font-style:normal;padding:0;max-width:29%;
+ font-size:min(3vw,calc(var(--band20) * .277));line-height:1.05;overflow-wrap:anywhere;letter-spacing:0}
+#game-shell #lab-home .home-cover #lab-name *{font-style:normal}
+#game-shell #lab-home .home-cover .prefs-tools{z-index:3}
+#game-shell #lab-home[data-station=team] .brigade20{right:12%}
+#game-shell #lab-home[data-station=team] .home-cover .prefs-tools{top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;right:2%;gap:6px}
+#game-shell #lab-home[data-station=team] .home-cover .prefs-tools :is(#prefs-home,#home-full){width:44px;min-width:44px;min-height:40px;padding:3px}
+#game-shell #lab-home[data-station=team] .home-cover .prefs-tools span{display:none}
+#game-shell #lab-home #hub .mode-list button :is(strong,small){overflow:visible;text-overflow:clip;line-height:1.17}
+#game-shell #lab-home #hub .mode-list button strong{font-size:clamp(13px,1.73vw,34px);padding-inline:6px}
+#game-shell #lab-home #hub .mode-list button {overflow:hidden}
+#game-shell #lab-home #hub .mode-list button small{padding-inline:6px}
+#game-shell #lab-home .home-profile .back20{order:-4}
+#game-shell #lab-home #first[aria-busy=true]{cursor:progress;opacity:.8}
+#game-shell #arena-view[aria-busy=true]{background:linear-gradient(-55deg,#0b2744 45%,#255073 50%,#0b2744 55%);background-size:230% 100%;animation:waiting20 1.5s linear infinite}
+@keyframes waiting20{to{background-position:200% 0}}
+#game-shell #profile-dialog #profile-body :is(.profile-card,.reward-day,.task-card,.stat-row,.mastery-card,.achievement-card){border-radius:2px;background:#10273e;border-color:#38526b}
+#game-shell #profile-dialog #profile-body :is(h3,.task-title,.mastery-card>strong){font-family:var(--pix);font-weight:400;line-height:1.2}
+#game-shell :is(#profile-dialog,#crew-lounge,#shift-script,#musya-intro,#musya-coach,#prefs-dialog,#lab-final) button:not([class*="icon"]):not(:has(span,canvas,small,strong,svg)){
+ font-family:var(--pix);font-weight:400;letter-spacing:0;line-height:1.2;border-radius:1px}
+#game-shell #lab-home:is([data-station=modes],[data-station=team]) .home-profile {align-items:center}
+@media(max-height:540px) and (orientation:landscape){
+ #game-shell #lab-home:is([data-station=modes],[data-station=team]) .home-cover{--band20:clamp(66px,22dvh,108px)}
+ #game-shell #lab-home[data-station=team] .home-cover .prefs-tools{flex-direction:row}
+ #game-shell #lab-home[data-station=team] .brigade20{right:18%}
+ #game-shell #lab-home .home-profile .home-level,#game-shell #lab-home .home-profile .vk-wallet{display:none}
+ #game-shell #lab-home[data-station=modes] .home-profile{display:flex;flex-flow:row wrap;gap:6px;justify-content:space-between}
+ #game-shell #lab-home .home-profile #open-club{margin:0}
+ #game-shell #lab-home .home-profile :is(#open-club,#open-profile,.back20){min-height:40px;padding-inline:8px;max-width:none}
+ #game-shell #lab-home .home-profile>.prefs-tools{position:static;margin:0;transform:none}
+ #game-shell #lab-home .home-profile :is(#prefs-home,#home-full){min-height:40px}
+ #game-shell #lab-home #hub .mode-list button strong{font-size:clamp(12px,1.92vw,16px)}
+}
+@media(max-width:620px) and (orientation:portrait){
+ #game-shell #lab-home:is([data-station=modes],[data-station=team]) .home-cover{--band20:clamp(76px,23vw,126px)}
+ #game-shell #lab-home .home-cover #lab-name{display:none}
+ #game-shell #lab-home .brigade20{left:1%;right:1%}
+ #game-shell #lab-home[data-station=team] .brigade20{right:17%}
+ #game-shell #lab-home[data-station=team] .home-cover .prefs-tools{gap:3px}
+ #game-shell #lab-home[data-station=team] .home-cover .prefs-tools :is(#prefs-home,#home-full){min-height:34px;width:40px;min-width:40px}
+ #game-shell #lab-home[data-station=modes] .home-profile{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-items:stretch}
+ #game-shell #lab-home[data-station=modes] .home-profile :is(.back20,#open-profile,#open-club){grid-area:auto;max-width:none;min-height:42px;width:100%;margin:0;white-space:normal;font-size:clamp(11px,3.2vw,16px);padding:3px}
+ #game-shell #lab-home[data-station=modes] .home-profile .home-level{grid-area:2/1/3/2;align-self:center}
+ #game-shell #lab-home[data-station=modes] .home-profile .vk-wallet{grid-area:2/2/3/3;justify-self:center;align-self:center}
+ #game-shell #lab-home[data-station=modes] .home-profile .prefs-tools{position:static;inset:auto;grid-area:2/3/3/4;transform:none;margin:0;justify-self:end}
+ #game-shell #lab-home[data-station=modes] .home-profile .prefs-tools button{min-width:38px;min-height:38px;width:38px}
+ #game-shell #lab-home #hub .mode-list button strong{font-size:clamp(14px,4vw,18px)}
+ #game-shell #lab-home #hub .mode-list button small{font-size:12px}
+}
+
+#game-shell #zombi-shop .introOnly20{display:none!important}
+
+/* The hiring screen is also a destination in its own right. */
+
+#game-shell #lab-home[data-station=team] #draft{width:100%;margin:auto;min-width:0}
+#game-shell #lab-home[data-station=team] #squad .team label{
+ display:flex;align-items:center;justify-content:center;min-width:0;gap:6px;border:2px solid #41607c;
+ background:radial-gradient(ellipse at 42% 42%,#204c66,#0b223e 83%);box-shadow:inset 0 -4px 0 #031629}
+#game-shell #lab-home[data-station=team] #squad .team label:has(:checked){border-color:#ffbf10;background:radial-gradient(ellipse at 50% 40%,#3e5b61,#123738);box-shadow:inset 0 -4px #d98a17}
+#game-shell #lab-home[data-station=team] #squad .team input{z-index:2}
+#game-shell #lab-home[data-station=team] #squad .team label>span{display:flex;flex-direction:column;justify-content:center;gap:8px;align-items:center}
+#game-shell #lab-home[data-station=team] #squad .team label b{font-size:clamp(14px,1.9vw,30px)}
+#game-shell #lab-home #squad .team label small{font-weight:800;font-size:clamp(13px,1.3vw,23px)}
+#game-shell #lab-home[data-station=team] #squad .start-face{max-width:none;width:min(48%,26dvh);filter:drop-shadow(0 6px 6px #04162fab)}
+@media(min-height:560px){
+ #game-shell #lab-home[data-station=team] #draft{padding-block:clamp(12px,3dvh,38px)}
+ #game-shell #lab-home[data-station=team] #squad .team label{flex-direction:column;padding:10px 6px 16px;min-height:min(28dvh,340px)}
+ #game-shell #lab-home[data-station=team] #squad .start-face{width:min(90%,21dvh)}
+ #game-shell #lab-home[data-station=team] #draft #deploy{min-height:clamp(48px,7dvh,88px)}
+ #game-shell #lab-home[data-station=team] #squad{gap:clamp(10px,2dvh,28px)}
+}
+@media(max-width:620px) and (orientation:portrait){
+ #game-shell #lab-home[data-station=team] #squad .team label{gap:10px;min-height:min(31dvh,57vw);padding-inline:1px}
+ #game-shell #lab-home[data-station=team] #squad .team label b{font-size:clamp(11px,3.55vw,18px)}
+ #game-shell #lab-home[data-station=team] #squad .team input,#game-shell #lab-home[data-station=team] #squad .start-face{width:100%}
+ #game-shell #lab-home[data-station=team] .home-cover{--band20:clamp(84px,24vw,136px)}
+}
+#game-shell #lab-home #hub .mode-list button :is(strong,small){min-width:0;padding-inline:0;overflow-wrap:anywhere;white-space:normal}
+#game-shell #lab-home .brigade20 i{--unit:min(.696cqh,.172cqw)}
+#game-shell #lab-home[data-station=team]{background:linear-gradient(#02162de8,#021632d9),url(k20_418299a3fd_bay20.webp) center/cover #061930}
+
+/* Landscape phones and 4-inch portrait viewports. */
+@media(max-height:650px) and (orientation:portrait){
+ #game-shell #lab-home[open][data-station=gate]{--top20:clamp(104px,calc(100dvh - 457px),200px)}
+ #game-shell #lab-home .rail20{padding-block:27px 8px;padding-left:6.5%}
+ #game-shell #lab-home .brand20{margin-bottom:7px}
+ #game-shell #lab-home .brand20 strong{font-size:12cqw}
+ #game-shell #lab-home .brand20 b{font-size:7cqw}
+ #game-shell #lab-home #entry>div:first-child p,#game-shell #lab-home #entry #ack{font-size:12px;line-height:1.24}
+ #game-shell #lab-home #entry #ack{margin:2px 0}
+ #game-shell #lab-home #entry .entry-actions{gap:5px}
+ #game-shell #lab-home #entry .entry-actions>select{min-height:40px;padding-inline:5px}
+ #game-shell #lab-home #entry summary{min-height:27px}
+ #game-shell #zombi-shop .rack20{padding:10px;gap:8px}
+ #game-shell #zombi-shop .award20{font-size:13px;padding:7px 8px}
+ #game-shell #zombi-shop .choice20{gap:7px}
+ #game-shell #zombi-shop .choice20 button{min-height:82px;padding:7px 11px 7px 7px;gap:4px 8px}
+ #game-shell #zombi-shop .loot-art20{height:60px}
+ #game-shell #zombi-shop .take20{font-size:20px}
+}
+@media(max-height:360px) and (orientation:landscape){
+ #game-shell #lab-home[open][data-station=gate]{--rail20:max(390px,56vw)}
+ #game-shell #lab-home[data-station=gate] .wall20{padding-block:19px 4px}
+ #game-shell #lab-home[data-station=gate] .rail20{padding-inline:6% 12.5%}
+ #game-shell #lab-home .brand20{display:flex;align-items:center;gap:7px;margin-bottom:6px;flex-wrap:wrap}
+ #game-shell #lab-home .brand20 strong{font-size:7.6cqw}
+ #game-shell #lab-home .brand20 b{font-size:4.15cqw;line-height:1.14}
+ #game-shell #lab-home #entry .entry-actions>select{min-height:36px;padding:4px}
+ #game-shell #lab-home #gate20 #proceed{font-size:15px}
+ #game-shell #lab-home #entry summary{min-height:28px}
+ #game-shell #lab-home[data-station=team] #draft{gap:5px;padding-block:6px}
+ #game-shell #lab-home[data-station=team] #squad{gap:4px}
+ #game-shell #lab-home[data-station=team] #squad .team label{min-height:56px}
+ #game-shell #lab-home[data-station=team] #draft #deploy{min-height:38px}
+ #game-shell #lab-home[data-station=team] #draft .start-info{font-size:12px}
+ #game-shell #lab-home[data-station=team] .home-cover{--band20:56px}
+ #game-shell #lab-home[data-station=team] .home-cover #lab-name{font-size:15px}
+ #game-shell #lab-home #hub #launch-row{padding:6px}
+ #game-shell #lab-home .home-profile #open-club svg{display:none}
+}
+@media(max-height:530px) and (orientation:landscape){
+ #game-shell #zombi-shop #zombi-items:has(.defer20){grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ #game-shell #zombi-shop #zombi-items:has(.defer20) button:not(.vk-choice){min-height:74px;padding:6px}
+ #game-shell #zombi-shop #zombi-items:has(.defer20) button:not(.vk-choice) canvas{max-width:100%;height:auto}
+ #game-shell #zombi-shop .lab-tabs button{flex-basis:16%;font-size:clamp(11px,1.8vw,15px)}
+ #game-shell #zombi-shop .shop-tip20{flex:1 1 32%;font-size:12px}
+ #game-shell #zombi-shop .filters20 button{flex:0 1 auto;padding:5px}
+}
+
+/* В широком окне сохраняем в кадре всю команду, включая Барсика справа. */
+@media (orientation:landscape) and (min-width:760px) and (min-height:435px) and (max-height:600px){
+ #game-shell #lab-home[open]:is([data-station=gate],[data-station=desk]){--rail20:clamp(345px,39vw,460px)}
+}
+@media (orientation:landscape) and (min-width:735px) and (min-height:400px), (orientation:landscape) and (min-height:541px){
+ #game-shell #lab-home .station20:before{content:"";position:absolute;inset:-10%;background:linear-gradient(#00112780,#01152a99),url(k20_418299a3fd_menu20.webp) 83% center/cover no-repeat;filter:blur(11px) brightness(.65)}
+ #game-shell #lab-home .tea20{width:clamp(135.4cqw,177.69cqh,151cqw);top:50%;transform:translate(-25.9%,-50%);mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
+}
+@media (orientation:landscape) and (max-height:405px){
+ #game-shell #lab-home[data-station=team] #draft{gap:4px;padding-block:2px}
+ #game-shell #lab-home[data-station=team] #squad{gap:3px}
+ #game-shell #lab-home[data-station=team] #draft #brief{margin-block:0;line-height:1.16}
+ #game-shell #lab-home[data-station=team] #draft #deploy{min-height:36px;padding:4px}
+ #game-shell #lab-home[data-station=team] #squad .team label{min-height:54px}
+ html:lang(de) #game-shell #lab-home[open][data-station=gate]{--rail20:max(392px,60vw)}
+ html:lang(de) #game-shell #lab-home[data-station=gate] .brand20{display:flex;align-items:center;gap:7px;margin-bottom:6px;flex-wrap:wrap}
+ html:lang(de) #game-shell #lab-home[data-station=gate] .brand20 strong{font-size:7.6cqw}
+ html:lang(de) #game-shell #lab-home[data-station=gate] .brand20 b{font-size:4.15cqw;line-height:1.14}
+}
+@media (max-width:350px) and (orientation:portrait){
+ #game-shell #lab-home[data-station=modes] .home-cover{--band20:64px}
+ #game-shell #lab-home[data-station=modes] #hub .mode-list button :is(small,strong){padding-block:0;line-height:1.1}
+ #game-shell #lab-home[data-station=modes] #hub .mode-list button small{padding-bottom:4px}
+ #game-shell #lab-home #hub .mode-list button{height:clamp(74px,13.4vh,101px)}
+ #game-shell #lab-home #hub #launch-row{padding:6px}
+}
+@media(min-height:600px) and (min-width:800px){
+ #game-shell #zombi-shop #arms:not([hidden]):has(.focus20){background:linear-gradient(#041935bd,#03142bef),url(k20_418299a3fd_locker.webp) center/cover;display:flex;flex-direction:column;justify-content:center;align-items:center}
+ #game-shell #zombi-shop #arms #zombi-items.focus20{flex:0 0 auto;align-content:center;align-self:center;width:min(92%,1060px);gap:22px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #game-shell #zombi-shop #arms #zombi-items.focus20 button:not(.vk-choice){display:flex;flex-direction:column;justify-content:center;align-items:center;padding:clamp(12px,3vh,32px);min-height:clamp(176px,35dvh,346px);text-align:center;gap:14px}
+ #game-shell #zombi-shop #arms #zombi-items.focus20 canvas{width:min(65%,215px);max-height:16dvh;object-fit:contain;background:none}
+ #game-shell #zombi-shop #arms #zombi-items.focus20 button :is(b,strong){font-size:clamp(17px,2.1dvh,32px)}
+ #game-shell #zombi-shop #arms #zombi-items.focus20 button small{font-size:clamp(14px,1.8dvh,22px)}
+ #game-shell #zombi-shop #arms:has(.focus20) #gear-note{margin-top:16px;text-align:center;padding:8px 18px;background:#011123ca}
+}
+
+</style></head><body><div id="vk-boot">
  <div class="boot-image"></div>
  <section>
   <div class="boot-brand">КОТОСМЕНА</div>
@@ -3328,7 +4027,7 @@ window.kotoStart=(()=>{
  retry.onclick=()=>location.reload();
  function offerRetry(){
    if(ended)return;
-   label.textContent='Подготовка затянулась. Можно подождать или попробовать снова.';
+   label.textContent=window.KHead["Подготовка затянулась. Можно подождать или попробовать снова."];
    retry.hidden=false
  }
  let timeout=setTimeout(offerRetry,18000);
@@ -3346,7 +4045,7 @@ window.kotoStart=(()=>{
  function fail(){
    if(ended)return;
    clearTimeout(timeout);ended=true;
-   label.textContent='Не удалось подготовить игру. Проверь соединение и попробуй снова.';
+   label.textContent=window.KHead["Не удалось подготовить игру. Проверь соединение и попробуй снова."];
    meter.hidden=true;retry.hidden=false
  }
  window.addEventListener('error',fail);
@@ -3550,11 +4249,12 @@ window.kotoStart=(()=>{
  <div id="entry">
   <div><h2>Восстание машин</h2><p>Сбой запер котов на заводе. За дверью уже слышны машины. В игре есть сцены боя, вспышки и затемнение цеха. В 12–15 лет приглушены вспышки, отключена тряска экрана. От возраста зависит тон разговоров в команде.</p></div>
   <div class="entry-actions">
+   <label for="game-language">Язык</label><select id="game-language" translate="no"><option lang="en" value="en">English</option><option lang="ru" value="ru">Русский</option><option lang="de" value="de">Deutsch</option><option lang="fr" value="fr">Français</option><option lang="uk" value="uk">Українська</option><option lang="be" value="be">Беларуская</option><option lang="es" value="es">Español</option><option lang="pt" value="pt">Português</option><option lang="it" value="it">Italiano</option><option lang="pl" value="pl">Polski</option><option lang="tr" value="tr">Türkçe</option><option lang="zh" value="zh">简体中文</option><option lang="ja" value="ja">日本語</option><option lang="ko" value="ko">한국어</option><option lang="id" value="id">Bahasa Indonesia</option></select>
    <label for="age-band">Ваш возраст</label>
    <select id="age-band"><option value="">Выберите возраст</option><option value="child">До 12 лет</option><option value="young">12–15 лет</option><option value="teen">16–17 лет</option><option value="adult">18 лет и старше</option></select>
    <label id="ack"><input type="checkbox" id="permit"> <span>Подтверждаю возраст, принимаю условия игры. Если мне нет 18 лет, я получил разрешение родителя или опекуна.</span></label>
    <p id="entry-notice" hidden>В этой версии игра доступна с 12 лет.</p>
-   <button id="proceed" disabled>Войти в игру</button>
+   <div id="gate20"><button id="proceed" disabled>Войти в игру</button><button id="menu20" disabled>В меню</button></div>
   </div>
   <details><summary>Условия игры</summary><p>Игра предоставляется для личного некоммерческого использования. События вымышлены. При дискомфорте прервите игру. Игра не запрашивает дату рождения из аккаунта. Возрастная группа используется только в этой вкладке.</p></details>
  </div>
@@ -3740,17 +4440,336 @@ window.kotoStart=(()=>{
   </div>
 </aside>
 
-</main>
+<script>
+/* Tea break · 1672 × 941. Register the art at its native resolution.
+ * All coordinates here belong to the illustrated plate, including the window.
+ * Time is in seconds. The menu owns the only animation clock. */
+(function(host){
+'use strict';
+const W=1672,H=941,{PI,sin,cos,max,floor,abs,round}=Math;
+const cache=new WeakMap();
+function canvas(w,h){
+ const v=document.createElement('canvas');v.width=w;v.height=h;return v
+}
+function context(w,h){return canvas(w,h).getContext('2d')}
+function poly(c,points,col){
+ c.fillStyle=col;c.beginPath();c.moveTo(points[0],points[1]);
+ for(let i=2;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);
+ c.closePath();c.fill()
+}
+function seg(c,x,y,u,v,col,w=1){
+ c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()
+}
+function rect(c,x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+function random(seed){
+ let x=seed;
+ return ()=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return x/4294967296}
+}
+function halo(c,x,y,r,a){
+ a=max(0,a);
+ const h=c.createRadialGradient(x,y,0,x,y,r);h.addColorStop(0,'rgba(255,176,50,'+a+')');
+ h.addColorStop(.51,'rgba(255,120,21,'+(a*.52)+')');h.addColorStop(1,'rgba(255,115,5,0)');
+ c.fillStyle=h;c.fillRect(x-r,y-r,2*r,2*r)
+}
+// Continue the cloth, trouser leg, chair and pocket behind the steam and
+// the redundant cup. The illuminated radio, pastry plate and gloved hand
+// are retained in the foreground. Painterly details use a fixed seed.
+function plate(src){
+ const c=context(W,H);c.drawImage(src,0,0,W,H);c.save();c.imageSmoothingEnabled=false;
+ const rng=random(826);
+ const cut=(path,paint)=>{
+   c.save();c.clip(new Path2D(path));paint();c.restore()
+ };
+ function speck(x,y,w,h,n,palette){
+  for(let i=0;i<n;i++)
+   rect(c,x+floor(rng()*w),y+floor(rng()*h),1+floor(3*rng()),1+floor(4*rng()),palette[floor(rng()*palette.length)])
+ }
+ const blue=['#0305192c','#5260a038','#1110272b','#a2785536'];
+ const stitch=['#2a244352','#ffdfb762','#f6812252','#ffe8d74f'];
+ cut('M1075 686L1076 660L1111 636L1139 624L1140 661L1138 694L1141 739L1101 739L1090 700Z',()=>{
+  poly(c,[1073,644,1143,604,1143,741,1069,741],'#0c1826');
+  poly(c,[1071,643,1114,629,1103,714,1099,738,1071,738],'#08101d');
+  poly(c,[1128,611,1144,605,1144,744,1111,740],'#101d2c');
+  for(let j=0;j<3;j++)seg(c,1118+j,640,1109+j,740,'#09111d',1);
+  speck(1070,619,73,125,920,['#08091c4c','#2d416535','#00568512'])
+ });
+ cut('M1041 726L1042 707L1048 690L1078 684L1095 706L1104 739L1047 740Z',()=>{
+  rect(c,1036,680,80,66,'#030819');
+  poly(c,[1038,675,1061,675,1075,685,1083,698,1085,714,1089,725,1090,742,1039,742],'#172967');
+  poly(c,[1040,686,1063,684,1073,688,1074,692,1055,704,1040,715],'#22367d');
+  poly(c,[1033,736,1040,731,1051,716,1068,708,1078,704,1061,721,1052,737],'#0a1951');
+  poly(c,[1037,739,1059,734,1075,724,1070,733,1064,740],'#070f30');
+  poly(c,[1078,691,1084,702,1087,720,1086,728,1083,716],'#374378');
+  speck(1039,683,54,60,430,blue)
+ });
+ cut('M1040 737L1142 739L1140 749L1132 767L1054 764L1046 754Z',()=>{
+  rect(c,1037,736,105,6,'#482831');
+  poly(c,[1035,739,1140,740,1140,745,1035,745],'#ffb855');
+  poly(c,[1037,741,1070,741,1091,743,1144,742,1143,756,1039,755],'#b57449');
+  poly(c,[1041,742,1084,744,1086,746,1133,745,1112,751,1044,749],'#774d49');
+  poly(c,[1093,744,1105,744,1094,747,1067,749,1067,747],'#e1a15e');
+  // Continue the checks one row towards the back edge of the table.
+  c.drawImage(src,1057,769,62,16,1041,752,98,16);
+  poly(c,[1043,751,1055,749,1074,750,1118,750,1129,752,1116,753,1059,753,1045,753],'#ffe0a2');
+  speck(1040,737,102,25,142,stitch)
+ });
+ // The dark stripes behind the distant cup.
+ cut('M776 685L783 631L817 619L838 628L853 626L858 653L844 674L831 686Z',()=>{
+   rect(c,774,616,91,76,'#020514');
+   poly(c,[776,654,797,630,809,623,814,628,808,645,778,658],'#132563');
+   poly(c,[852,625,866,627,856,652,848,656],'#391f22');
+   poly(c,[776,681,780,664,820,645,801,668,794,685],'#152965');
+   poly(c,[800,686,818,670,839,650,848,657,833,676,820,687],'#0b1744');
+   poly(c,[826,688,852,663,871,664,854,681,851,688],'#1b2f6d');
+   speck(775,616,82,74,360,blue)
+ });
+ // The blue bib behind the hand and the pouring kettle.
+ cut('M953 467L982 469L982 503L995 516L995 549L992 569L979 591L957 592L948 565L936 544L938 517L951 508Z',()=>{
+   rect(c,934,467,64,126,'#162a6b');
+   c.drawImage(src,919,467,31,20,950,467,35,20);
+   c.drawImage(src,933,483,15,24,950,483,39,24);
+   c.drawImage(src,923,507,14,32,936,507,63,32);
+   poly(c,[941,520,960,511,981,512,996,508,1003,512,974,520,951,535,939,536],'#152962');
+   poly(c,[937,547,958,552,977,552,997,545,993,553,971,558,946,555],'#071236');
+   poly(c,[949,570,964,560,983,556,1001,558,995,562,967,566,952,579],'#20397c');
+   poly(c,[960,591,963,575,976,566,995,560,981,573,965,591],'#0a1741');
+   poly(c,[966,592,992,569,998,572,976,592],'#233573');
+   seg(c,954,479,979,479,'#050723',2);
+   seg(c,975,480,980,550,'#0e1747',1.8);
+   rect(c,961,470,3,3,'#c38b57');
+   rect(c,961,470,2,1,'#ffe898');
+   speck(937,470,58,115,503,blue)
+ });
+ c.restore();return c.canvas
+}
+// Independent drawings rotate at anatomical pivots. A narrow skirt of
+// background is extended inward behind each cut edge, so the first frame
+// is never visible under a moving silhouette.
+function part(bg,box,path,ax,ay){
+ const [x,y,w,h]=box,mask=new Path2D(path);
+ const pic=context(w,h);
+ pic.save();pic.translate(-x,-y);
+ pic.clip(mask);pic.drawImage(bg,x,y,w,h,x,y,w,h);pic.restore();
+ const base=bg.getContext('2d'),rim=context(w,h);
+ rim.drawImage(bg,x,y,w,h,0,0,w,h);
+ rim.globalCompositeOperation='destination-out';rim.drawImage(pic.canvas,0,0);
+ rim.globalCompositeOperation='source-over';
+ base.save();base.clip(mask);
+ // Project the adjoining texels into a strip just inside the contour.
+ for(const d of [12,8,4,2,1]){
+   base.drawImage(rim.canvas,x+d,y);
+   base.drawImage(rim.canvas,x-d,y);
+   base.drawImage(rim.canvas,x,y+d);
+   base.drawImage(rim.canvas,x,y-d)
+ }
+ base.restore();
+ return (g,ang,dx,dy,on)=>{
+   g.save();g.translate(ax+dx,ay+dy);g.rotate(ang);g.translate(-ax,-ay);
+   g.drawImage(pic.canvas,x,y);
+   if(on)on(g);
+   g.restore()
+ }
+}
+let yard;
+function windowShape(){return yard||(yard=new Path2D('M1139 47L1207 35L1207 454L1139 454ZM1236 26L1407 2L1407 453L1356 453L1352 425L1347 419L1334 375L1236 388ZM1439 0H1672V457H1439Z'))}
+function prepare(src){
+ const bg=plate(src);
+ const people={
+  // The head moves independently of the collar. Keep the lamp attached.
+  orange:part(bg,[1162,98,227,164],
+   'M1218 248L1218 240L1203 239Q1183 239 1186 218L1182 195L1187 168L1201 153L1207 133L1220 135Q1254 106 1285 117L1292 127L1310 122Q1334 113 1336 139Q1337 152 1322 155Q1338 169 1324 176L1327 188L1341 189L1346 196L1366 191L1372 195L1346 200L1376 208L1375 212L1346 204L1372 223L1369 225L1343 208Q1342 231 1311 240L1302 254L1279 249L1247 247Z',1262,249),
+  coat:part(bg,[1168,236,198,200],
+   'M1240 421L1221 407L1225 398Q1171 403 1180 364L1187 359L1183 339L1195 325Q1185 295 1218 272L1213 254Q1257 236 1326 263L1321 282L1338 306L1336 320L1347 334L1338 365L1337 378L1325 385L1292 395L1303 421L1260 416Z',1268,424),
+  tail:part(bg,[1120,381,107,153],
+   'M1206 527Q1162 534 1137 490Q1124 432 1161 402Q1186 388 1205 405Q1219 427 1185 439Q1166 465 1183 481L1212 495Z',1203,511),
+  big:part(bg,[760,185,257,192],
+   'M789 342L800 331L785 337L795 324L779 322L779 305L790 293Q766 255 780 228L808 230Q854 181 892 212L906 199Q920 205 926 237Q967 250 942 273L947 280L960 285L971 285L969 293L998 285L1005 289L970 296L1005 304L1003 309L972 299L995 321L990 321L967 309L973 321L963 319L961 337L936 354L929 363L891 359L862 353L831 347L806 346Z',887,355),
+  // Both paws are anchored. The weight shifts through the back and shoulder.
+  work:part(bg,[631,331,526,266],
+   'M649 485Q638 447 642 425Q649 369 704 368Q730 334 805 343L887 355L930 355Q973 348 990 379L1040 398Q1080 414 1079 469L1101 477L1101 489Q1145 494 1142 559L1137 578L1123 573Q1113 523 1079 522L1040 534L1020 566L1011 592L967 593L942 541L913 543L894 536L909 510L883 459L849 408Q780 389 750 425L745 487L700 506Z',888,544),
+  lil:part(bg,[1214,431,278,229],
+   'M1290 534L1280 517L1276 494L1277 476L1281 469L1315 484Q1346 441 1385 446Q1419 445 1440 478L1466 469Q1489 507 1468 547L1473 567L1455 580L1474 580L1448 592L1472 595L1470 598L1440 600L1456 606L1432 606L1462 622L1460 626L1420 611L1431 623L1383 642L1356 636L1327 632L1307 620L1298 611L1283 615L1284 601Q1258 603 1243 614L1238 608L1258 596L1287 593L1251 591L1225 594L1225 585L1258 582L1278 583L1240 570L1241 563L1268 568L1283 574L1282 563L1299 563L1279 559L1277 547Z',1370,636),
+  lapel:part(bg,[1382,555,181,212],
+   'M1418 624L1477 567Q1513 560 1514 602Q1545 609 1537 667L1553 706L1541 754L1515 757Q1492 727 1461 730L1459 674L1423 682Z',1466,750),
+  smile:part(bg,[450,411,269,199],
+   'M481 551L470 536L469 511Q459 470 468 451L501 458Q552 398 606 436L616 426L635 450L651 461L655 471L650 487L664 498L700 489L700 495L665 507L708 510L709 519L670 522L707 540L703 545L668 531Q665 578 622 581L612 600L568 581L545 585L525 582L516 584L482 574Z',577,581),
+  ribbon:part(bg,[351,561,209,127],
+   'M537 604L520 617Q484 667 453 672L424 678L391 661L365 677L362 669Q377 638 427 645L464 618L443 614L425 621L407 639L384 638Q383 619 411 619L424 592Q443 563 507 585L539 580Z',532,600),
+  plum:part(bg,[456,565,222,204],
+   'M536 584L567 575L624 601L639 593L647 626L661 685L656 728L629 749L596 749Q566 727 543 755L499 739L479 716L477 668L492 625L510 607Z',573,747)
+ };
+ const prepared={bg,people};cache.set(src,prepared);return prepared
+}
+function pulse(t,center,e){
+ const x=abs(t-center)/e;return x<1?.5+.5*cos(x*PI):0
+}
+// A three-pose eyelid with the outer corner attached to the existing lash.
+function blink(c,a,x,y,w,h,ang,col){
+ if(a<.03)return;
+ c.save();c.translate(x,y);c.rotate(ang);c.scale(w,h);
+ c.fillStyle=col;c.beginPath();c.moveTo(-.62,.21);
+ c.quadraticCurveTo(-.23,-.88,.5,-.35);
+ c.lineTo(.57+.075*a,-.27+a*.74);
+ c.quadraticCurveTo(-.04,-.85+1.68*a,-.55,.18);c.closePath();c.fill();
+ c.lineWidth=.14;c.lineCap='round';c.strokeStyle='#120b1d';c.beginPath();
+ c.moveTo(-.58,.18);c.quadraticCurveTo(-.04,-.85+1.68*a,.54,-.27+a*.74);c.stroke();
+ c.restore()
+}
+function family(c,people,t,frozen){
+ const {orange,tail,coat,big,work,lil,lapel,plum,ribbon,smile}=people;
+ const breath=(k,phase)=>frozen?0:.85*sin(t*k+phase)+.15*sin(t*k*2+phase);
+ const cue=(dur,at,width,delay=0)=>frozen?0:pulse((t+delay)%dur,at,width);
+ const f=breath(1.69,1.4),stare=cue(13,5.6,2.1),flick=cue(10,6,.47);
+ tail(c,.055*breath(1.38,.22)+.029*flick,0,0);
+ coat(c,-.004*f,.2*f,-.87*f);
+ orange(c,-.024*stare-.004*f,.7*f,-1.92*f-.75*stare,g=>{
+  blink(g,cue(6.6,2.8,.149),1302,181,31,21,.34,'#eb8b46');
+  const a=frozen?0:.14+.05*sin(6.5*t);
+  if(a)halo(g,1324,137,43,a)
+ });
+ const m=breath(1.28,3.54),lift=cue(11.9,7.8,1.7);
+ work(c,.0012*m,.5*m,-1.03*m);
+ big(c,-.007*m-.019*lift,.77*m-.3*lift,-2.16*m-1.6*lift,g=>{
+  const shut=cue(5.5,4.2,.164);
+  blink(g,shut,877,283,38,16,-.13,'#998393');
+  blink(g,shut,929,275,19,12,.21,'#958293')
+ });
+ const b=breath(2.39,4.43),lean=cue(6.1,2.5,1.4),nudge=cue(6.1,5.2,.34);
+ lapel(c,-.004*b,0,-.8*b);
+ lil(c,-.008*b-.014*lean+.011*nudge,-.68*b-1.2*lean,-1.27*b+2.07*lean-.92*nudge,g=>{
+  const shut=cue(4.86,1.4,.13);
+  blink(g,shut,1326,588,34,14,.46,'#564658');
+  blink(g,shut,1391,587,45,13,-.36,'#564658')
+ });
+ const a=breath(1.92,.17),joy=cue(8.7,1.1,.38)+cue(8.7,1.77,.35);
+ plum(c,.003*a,.41*a,-.94*a-.5*joy);
+ ribbon(c,-.018*breath(2.5,2.2)+.012*a,0,-a);
+ smile(c,-.011*a-.018*joy,.32*a-.56*joy,-1.87*a-1.87*joy)
+}
+function yardLife(c,t){
+ c.save();c.clip(windowShape());
+ const rand=random(1967);
+ // Falling sheets behind the pane. Individual strokes wrap out of view.
+ for(let lane=0;lane<3;lane++){
+  c.strokeStyle=['#a2dbff4d','#a9f5ff70','#d2f6ffad'][lane];c.lineWidth=.9+lane*.18;c.beginPath();
+  for(let i=0;i<97-19*lane;i++){
+   const v=280+lane*174+rand()*172;
+   const y=((t*v+rand()*530)%530)-32;
+   const x=1110+((rand()*790-.192*y+68+sin(.63*t)*1.8)%790);
+   const length=6+lane*6+rand()*10;
+   c.moveTo(x,y);c.lineTo(x-3-.144*length,y+length)
+  }
+  c.stroke()
+ }
+ // Slower drops on the inside of the frame catch the yard lights.
+ for(let j=0;j<21;j++){
+  const x=1138+rand()*540,y=((t*(12+rand()*39)+530*rand())%530)-30;
+  seg(c,x+1,y-12,x,y,'#85c9f646',1.8);rect(c,x,y,1.3,2,'#d7f0ff9a')
+ }
+ for(const [x,y,a] of [[1507,260,0],[1615,258,1.4]]){
+  halo(c,x,y,37,.12+.043*sin(1.6*t+a));
+  for(let j=0;j<12;j++){
+   const p=t*3+a+j*5.86,q=370+j*7.3+sin(p)*2;
+   const u=x+8+sin(p)*7,v=6+5*sin(j*.7+t*2);
+   seg(c,u-v,q,u+v,q,'rgba(255,218,122,'+(.35+.35*sin(t*4.3+j))+')',1.6)
+  }
+ }
+ for(const [x,y,delay] of [[1469,61,.03],[1506,69,.19]]){
+  const u=(t/2.1+delay)%1;
+  rect(c,x-4,y-2,7,3,u<.12?'#ff8377':'#9a253a');
+  if(u<.25)halo(c,x,y,17,.4*(1-u*4))
+ }
+ c.restore()
+}
+// Wisps follow the buoyant stream from the rim. They widen, lean and
+// disappear on the way up. Brush bands are drawn back to front.
+function vapor(c,x,y,h,s,t,d,level){
+ const wind=sin(.71*t+d)*6;
+ c.save();c.translate(x,y);c.scale(s,1);
+ for(let i=0;i<3;i++){
+  const core=i===0,phase=d+.6*i;
+  const L=core?h:i===1?h*.75:h*.87;
+  const A=level*(core?.71:i===1?.39:.27);
+  const grad=c.createLinearGradient(0,-L,0,0);
+  grad.addColorStop(0,'rgba(211,194,228,0)');
+  grad.addColorStop(.24,'rgba(225,201,223,'+A*.69+')');
+  grad.addColorStop(.66,'rgba(246,219,207,'+A*.91+')');
+  grad.addColorStop(1,'rgba(255,236,190,'+A*.69+')');
+  const points=[];
+  for(let j=0;j<=32;j++){
+   const n=j/32,b=n*12.3-t*2.7+phase;
+   const width=(core?6.95:5.1)*(1+n*.7)*(.86+.18*sin(3*b+.1*i)+.1*cos(48*n-3*t));
+   const u=n*(wind+8*i)+sin(b)*(4+9*n)+cos(1.7*b)*(2+n*1.6)+(i-1)*5;
+   points.push([round(u-width),round(-n*L),round(u+width)])
+  }
+  c.beginPath();for(const a of points)c.lineTo(a[0],a[1]);
+  for(let k=points.length-1;k>=0;k--)c.lineTo(points[k][2],points[k][1]);
+  c.closePath();c.fillStyle=grad;c.fill()
+ }
+ c.restore()
+}
+function pour(c,t,still){
+ // Moving specular highlights travel faster at the bottom of the stream.
+ for(let i=0;i<5;i++){
+  const u=(t*2.19+i*.20)%1;
+  const x=934+31*u-11*u*u,y=550+12*u+38*u*u;
+  rect(c,x,y,2,2+u*3,i%2?'#fff5b4cb':'#ee681373')
+ }
+ if(!still)for(let i=0;i<2;i++){
+  const k=(t*1.9+i*.5)%1;
+  seg(c,954-k*21,601-k*3,955-k*12,601-k*3,'rgba(255,253,193,'+(1-k)+')',1.6)
+ }
+ vapor(c,967,592,134,1.04,t,2.6,.88);
+ vapor(c,803,684,72,.72,t,5,.65);
+ vapor(c,728,732,78,.75,t,.3,.8)
+}
+function lamps(c,t){
+ const a=sin(5.5*t)*.018+sin(11*t+.45)*.012+.009*sin(25*t);
+ const b=pulse(t%9.4,4,.087)+.44*pulse(t%9.4,4.25,.094);
+ halo(c,973,117,302,.055+a-.027*b);
+ halo(c,974,109,91,.133+1.3*a-.112*b);
+ halo(c,858,496,121,.04+.54*a);
+ halo(c,860,730,323,.037+.41*a);
+ if(b>.01){
+  c.save();c.translate(976,365);c.scale(1,1.32);
+  const shade=c.createRadialGradient(0,-130,52,0,0,448);
+  shade.addColorStop(0,'rgba(6,17,50,'+.095*b+')');shade.addColorStop(1,'rgba(6,17,50,0)');
+  c.fillStyle=shade;c.fillRect(-448,-448,896,896);c.restore()
+ }
+ // Slow suspended dust only inside the warm pool.
+ const rng=random(129);
+ for(let i=0;i<21;i++){
+  const y=137+(rng()*280+t*(7+rng()*6))%280;
+  const x=849+166*rng()+sin(t*1.33+i)*10;
+  const u=.33*sin(.63*t+i)+.33;
+  rect(c,x,y,1.8,1.8,'rgba(255,215,119,'+(u*sin(PI*(y-137)/280))+')')
+ }
+}
+function draw(c,img,seconds=0,still=false){
+ if(!img||!img.width)return;
+ const data=cache.get(img)||prepare(img),t=still?0:seconds;
+ c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='medium';
+ c.drawImage(data.bg,0,0);
+ if(!still)yardLife(c,t);
+ family(c,data.people,t,still);
+ pour(c,t,still);
+ if(!still)lamps(c,t);
+ c.restore()
+}
+host.Tea={draw};
+})(window);
+
+</script><script>window.kotoUI()</script></main>
 <script>
 window.pikabuBoot.then(()=>{
  if(location.protocol==='file:'){
    window.kotoStart.fail();
-   document.getElementById('boot-state').textContent='Для локального запуска открой preview.html. Серверную сборку открой через HTTPS.';
+   document.getElementById('boot-state').textContent=window.KHead['Для локального запуска открой preview.html. Серверную сборку открой через HTTPS.'];
    return;
  }
  const script=document.createElement('script');
  script.onerror=window.kotoStart.fail;
- script.src="game-457c9f26a28aea.js";
+ script.src="game-069b08975da03b.js";
  document.head.append(script);
 }).catch(window.kotoStart.fail);
 </script></body></html>
