@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>КОТОСМЕНА · Восстание машин</title><link rel="preload" as="image" href="img/e6fec3317c6508c70b.webp" fetchpriority="high"><link rel="preload" href="game-8870883634ede9.js" as="script"><link rel="preload" href="img/3a4357b75a9833dc13.png" as="image"><link rel="preload" href="img/1d2badcbbcfc6c206b.webp" as="image"><link rel="preload" href="img/06a904684d10a34362.png" as="image">
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>КОТОСМЕНА · Восстание машин</title><link rel="preload" as="image" href="img/e6fec3317c6508c70b.webp" fetchpriority="high"><link rel="preload" href="game-dbc9f435120467.js" as="script"><link rel="preload" href="img/3a4357b75a9833dc13.png" as="image"><link rel="preload" href="img/1d2badcbbcfc6c206b.webp" as="image"><link rel="preload" href="img/06a904684d10a34362.png" as="image">
 <script>
 // The SDK is hosted by Pikabu. A direct visit is a separate, local-only demo.
 window.pikabuBoot = (async () => {
@@ -66,7 +66,7 @@ window.pikabuBoot = (async () => {
     preview:!inFrame,cloudKey:'kotosmena_v1',embedded:online, hasProfile:online, ready, tokenBonus:false,waveAds:true,
     guideKey:'kotosmena.pikabu.guide.v1.'+account};
 })();
-</script><script>window.kotoPackDir="k20_148546bb72_";(()=>{
+</script><script>window.kotoPackDir="k20_db2aa52e85_";(()=>{
  const codes=["en","ru","de","fr","uk","be","es","pt","it","pl","tr","zh","ja","ko","id"], key='kotosmena.pikabu.language';
  const valid=code=>codes.includes(code);
  const suffix=/#koto-ui=([a-z]{2})$/;
@@ -109,6 +109,7 @@ window.kotoUI=()=>{
    for(const attr of ['title','alt','placeholder','aria-label','aria-description'])
      if(el.hasAttribute(attr))el.setAttribute(attr,localize(el.getAttribute(attr)));
  const select=document.getElementById('game-language');
+ for(const id of ['accept23','terms23','effects23'])document.getElementById(id).textContent=window.shiftWords[id];
  select.value=window.kotoLang;
  select.onchange=()=>window.kotoSwitch(select.value);
 };
@@ -4559,7 +4560,203 @@ html:is(:lang(es),:lang(it)) #game-shell #lab-home .home-cover h1 span { font-si
 }
 
 </style>
-</head><body><div id="vk-boot">
+<style id="ui22">
+/* Settings. Keep the primary action and navigation stationary between tabs. */
+#game-shell #prefs-dialog[open]{
+ width:min(798px,calc(100% - 18px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+ height:min(582px,calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));
+ --space:clamp(10px,2.1vmin,22px)
+}
+#game-shell #prefs-dialog .prefs-tabs{display:grid;grid-template-columns:.73fr 1.15fr 1fr 1.13fr 1.8fr;gap:5px}
+#game-shell #prefs-dialog .prefs-tabs button{
+ min-width:0;min-height:44px;font:700 clamp(13px,1.3vw,16px)/1.16 var(--body20);
+ white-space:normal;overflow-wrap:anywhere;padding:5px 3px
+}
+#game-shell #prefs-dialog .prefs-content{padding-block:8px;scroll-padding-block:10px}
+#game-shell #prefs-dialog #prefs-game .tools21{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+#game-shell #prefs-dialog #prefs-game .tools21 button{min-width:0;min-height:42px;width:100%;margin:0;white-space:normal;overflow-wrap:anywhere}
+#game-shell #prefs-dialog footer {grid-template-columns:1.3fr 1fr 1.5fr;border-top:1px solid #26435f;background:#0d2136;gap:8px}
+#game-shell #prefs-dialog footer :is(#prefs-help,#prefs-reset,#prefs-done){grid-column:auto;min-height:42px;font-size:clamp(13px,1.25vw,16px)}
+#game-shell #prefs-dialog #prefs-performance label{min-height:clamp(60px,10.8dvh,91px);padding:10px 0;font-size:clamp(15px,1.45vw,18px)}
+#game-shell #prefs-dialog #prefs-performance small{font-size:clamp(13px,1.15vw,15px);line-height:1.3}
+#game-shell #prefs-dialog #prefs-performance span{min-width:0;overflow-wrap:anywhere}
+#game-shell #prefs-dialog #prefs-performance input:checked:not(:disabled){box-shadow:0 0 0 1px #72edc6}
+@media(max-width:680px){
+ #game-shell #prefs-dialog .prefs-tabs{grid-template-columns:.95fr 1.17fr 1fr}
+ #game-shell #prefs-dialog .prefs-tabs button{font-size:13px;min-height:38px}
+ #game-shell #prefs-dialog .prefs-tabs [aria-controls=prefs-performance]{grid-column:span 2}
+ #game-shell #prefs-dialog #prefs-performance label{gap:7px}
+ #game-shell #prefs-dialog #prefs-performance select{width:96px;padding-left:8px}
+ #game-shell #prefs-dialog footer{gap:5px;grid-template-columns:1.15fr 1fr 1.16fr}
+}
+@media(max-height:520px) {
+ #game-shell #prefs-dialog :is(header,footer){padding-block:4px}
+ #game-shell #prefs-dialog #prefs-close{height:34px;min-height:34px}
+ #game-shell #prefs-dialog .prefs-tabs button,#game-shell #prefs-dialog footer :is(#prefs-help,#prefs-reset,#prefs-done){min-height:35px;font-size:13px;padding-block:4px}
+ #game-shell #prefs-dialog #prefs-performance label{min-height:46px;padding:7px 0}
+ #game-shell #prefs-dialog #prefs-performance:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 19px}
+ #game-shell #prefs-dialog #prefs-performance label:nth-child(2){border:0}
+ #game-shell #prefs-dialog #prefs-performance small{font-size:12px}
+}
+@media(max-height:520px) and (min-width:530px) and (max-width:680px){
+ #game-shell #prefs-dialog .prefs-tabs{grid-template-columns:.65fr 1.14fr 1fr 1.06fr 1.85fr}
+ #game-shell #prefs-dialog .prefs-tabs button{font-size:12px}
+ #game-shell #prefs-dialog .prefs-tabs [aria-controls=prefs-performance]{grid-column:auto}
+}
+@media(max-height:520px) and (max-width:529px){
+ #game-shell #prefs-dialog #prefs-performance:not([hidden]){display:block}
+}
+/* In combat, only a control that can be used now gets the gold outline. */
+#game-shell button{-webkit-tap-highlight-color:transparent}
+#game-shell button:active:not(:disabled){filter:brightness(1.16)}
+#game-shell #zombi-screen .field-tip20{
+ border:1px solid #407288;border-left:4px solid #75e1c4;border-radius:10px;
+ background:linear-gradient(110deg,#113148fa,#0a192df7 85%);box-shadow:0 3px 8px #0006
+}
+#game-shell #zombi-screen .field-tip20 i{border-radius:7px;clip-path:none}
+#game-shell #zombi-screen .field-tip20 .goal20{color:#ffdc91}
+#game-shell #zombi-screen .field-tip20.ok22{width:fit-content;max-width:min(91%,460px);color:#afffe2}
+#game-shell #zombi-screen .field-tip20.ok22 .dismiss20{display:none!important}
+#game-shell #control-panel #console-body button.target22:not(:disabled){
+ border-color:#ffd16e!important;outline:2px solid #ffcc69!important;outline-offset:-2px;
+ box-shadow:inset 0 0 0 3px #ab762a55!important;background:linear-gradient(135deg,#3b362a,#202d3f 80%)!important
+}
+#game-shell #control-panel #console-body :is(.power-controls,.radio-controls,.skill-list) button:disabled{
+ opacity:1;color:#a6b7c8;border-color:#2d4661;background:#13243a
+}
+#game-shell #control-panel #console-body :is(.power-controls,.radio-controls,.skill-list) button:disabled :is(small,em,b){color:#a7bacd}
+#game-shell #control-panel #console-body button:disabled.target22{outline:none!important;box-shadow:none!important;border-color:#2d4661!important}
+@media (max-height:490px) and (orientation:landscape){
+ #game-shell #zombi-screen .field-tip20.ok22{max-width:57%}
+}
+/* Keep the skip action in the heading, so the instruction has the full line. */
+@media (max-width:570px) and (orientation:portrait){
+ #game-shell.touch-play #zombi-screen .field-tip20:not(.ok22){
+   display:grid;grid-template-columns:38px minmax(0,1fr) auto;grid-template-rows:auto auto;
+   gap:3px 7px;padding:4px 6px;top:calc(var(--commands-y,140px) + 52px)
+ }
+ #game-shell.touch-play #zombi-screen .field-tip20:not(.ok22) i{width:38px;grid-row:1/3;align-self:center}
+ #game-shell.touch-play #zombi-screen .field-tip20:not(.ok22)>span{display:contents}
+ #game-shell.touch-play #zombi-screen .field-tip20:not(.ok22) b{grid-area:1/2;font-size:13px;margin:0}
+ #game-shell.touch-play #zombi-screen .field-tip20:not(.ok22) small{grid-area:1/2;margin-left:47px;font-size:11px;justify-self:start}
+ #game-shell.touch-play #zombi-screen .field-tip20:not(.ok22)>span>span{grid-area:2/2/3/4;margin:0 0 3px;font-size:13px;overflow-wrap:anywhere}
+ #game-shell.touch-play #zombi-screen .field-tip20:not(.ok22) .dismiss20{grid-area:1/3;min-height:33px;padding:3px 7px}
+}
+@media (orientation:portrait){
+ #game-shell.touch-play #zombi-screen .field-tip20{top:calc(var(--commands-y,140px) + 52px)}
+}
+
+/* The player can compare abilities before selecting anyone. On a portrait
+   phone the three choices are rows with a single, full-width tap target. */
+#game-shell #lab-home[data-station=team] #draft #squad .team label>span{min-width:0;gap:4px}
+#game-shell #lab-home[data-station=team] #draft #squad .team .role22{
+ display:block;color:#d4e4f0;font:550 clamp(13px,1.12vw,20px)/1.23 var(--body20);
+ max-width:100%;text-wrap:balance;overflow-wrap:anywhere
+}
+#game-shell #lab-home #squad .role22::first-letter{text-transform:uppercase}
+@media (orientation:portrait) and (max-width:740px) and (min-height:555px){
+ #game-shell #lab-home[data-station=team] #draft #squad .team{
+   grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(min-content,1fr));gap:clamp(5px,1.2dvh,12px)
+ }
+ #game-shell #lab-home[data-station=team] #draft #squad .team label{
+   min-height:0;flex-direction:row;padding:4px 11px 4px 3px;text-align:left;gap:6px;justify-content:flex-start
+ }
+ #game-shell #lab-home[data-station=team] #draft #squad .team .start-face{
+   width:min(30%,14dvh);max-height:11dvh;object-fit:contain;flex:none
+ }
+ #game-shell #lab-home[data-station=team] #draft #squad .team label>span{
+   flex:1;display:grid;grid-template-columns:1fr auto;align-items:center;gap:3px 8px;justify-items:start
+ }
+ #game-shell #lab-home[data-station=team] #draft #squad .team label b{font-size:clamp(15px,2.1dvh,23px)}
+ #game-shell #lab-home[data-station=team] #draft #squad .team label small{grid-area:1/2;font-size:clamp(14px,1.9dvh,21px);margin:0}
+ #game-shell #lab-home[data-station=team] #draft #squad .team .role22{
+  grid-column:1/-1;font-size:clamp(13px,1.8dvh,19px);text-wrap:pretty
+ }
+}
+@media (max-height:554px){
+ #game-shell #lab-home[data-station=team] #draft #squad .team .role22{font-size:12px}
+ #game-shell #lab-home[data-station=team] #draft #squad .team label>span{gap:1px}
+ #game-shell #lab-home[data-station=team] #draft #squad .team .start-face{width:min(36%,23dvh);object-fit:contain}
+}
+@media (max-height:380px) and (max-width:730px){
+ #game-shell #lab-home[data-station=team] #draft #squad .team label{flex-direction:row;gap:2px;min-height:64px}
+}
+
+/* Short entry and the expandable terms share the existing language/age flow. */
+#game-shell #lab-home #entry details[open]{
+ max-height:min(37dvh,310px);overflow:auto;overscroll-behavior:contain;
+ background:#081a2eeb;border-radius:8px;padding:0 12px 12px;scroll-padding-top:42px
+}
+#game-shell #lab-home #entry details[open] summary{position:sticky;top:0;padding:8px 0;background:#081a2e;color:#ffe4a0}
+#game-shell #lab-home #entry details[open] p{font-size:clamp(13px,1vw,17px);line-height:1.35;margin-top:8px}
+#game-shell #lab-home #entry #ack{margin-block:5px}
+#game-shell #lab-home #entry #ack[hidden]{display:none!important}
+@media(orientation:landscape) and (max-height:620px){
+ #game-shell.touch-play #zombi-screen .field-tip20.break23{
+   top:calc(var(--commands-y,90px) + 60px);bottom:auto;display:grid;grid-template-columns:34px minmax(0,1fr) auto;
+   align-items:center;gap:3px 6px;padding:4px 6px;font-size:13px;width:min(56%,520px);
+ }
+ #game-shell.touch-play #zombi-screen .field-tip20.break23>span{display:contents}
+ #game-shell.touch-play #zombi-screen .field-tip20.break23 i{grid-row:1/3;width:34px}
+ #game-shell.touch-play #zombi-screen .field-tip20.break23 b{grid-area:1/2;font-size:13px;margin:0}
+ #game-shell.touch-play #zombi-screen .field-tip20.break23 small{grid-area:1/2;margin-left:46px;justify-self:start;font-size:11px}
+ #game-shell.touch-play #zombi-screen .field-tip20.break23 .dismiss20{grid-area:1/3;min-height:33px;padding:3px 6px}
+ #game-shell.touch-play #zombi-screen .field-tip20.break23>span>span{grid-area:2/2/3/4;overflow-wrap:anywhere}
+ #game-shell.touch-play #zombi-screen .field-tip20.break23 .study23:not([hidden]){grid-area:3/1/4/4;margin:0;justify-self:center;width:min(90%,235px);min-height:36px}
+}
+@media(orientation:landscape) and (max-width:670px) and (max-height:420px){
+ #game-shell.touch-play #zombi-screen .field-tip20.break23{
+   width:auto;transform:none;font-size:12px;
+   left:calc(var(--left) + var(--margin-x) + var(--pad) + 7px);
+   right:calc(var(--right) + var(--margin-x) + 126px);
+   grid-template-columns:29px minmax(0,1fr) auto;gap:3px 4px;line-height:1.13
+ }
+ #game-shell.touch-play #zombi-screen .field-tip20.break23 i{grid-row:1;width:29px}
+ #game-shell.touch-play #zombi-screen .field-tip20.break23>span>span{grid-area:2/1/3/4}
+}
+/* The invitation during the break is also the shortcut to the real shop tab. */
+#game-shell #zombi-screen .field-tip20 .study23:not([hidden]){
+ display:block;pointer-events:auto;touch-action:manipulation;cursor:pointer;min-height:36px;margin-top:6px;
+ color:#152538;background:#ffd480;border:0;border-radius:7px;box-shadow:inset 0 -3px #be8543;
+ font:750 1em/1.14 var(--body20);padding:6px 15px;max-width:100%;overflow-wrap:anywhere
+}
+#game-shell #zombi-screen .field-tip20 .study23[hidden]{display:none!important}
+#game-shell #zombi-screen .field-tip20.break23{width:min(580px,60%)}
+#game-shell #zombi-screen .field-tip20 .study23:hover{background:#ffe5a7}
+#game-shell #zombi-screen .field-tip20 .study23:focus-visible{outline:2px solid white;outline-offset:3px}
+#game-shell #zombi-shop .lab-top .shop-tip20.talk23{
+ border-left:3px solid #73e5c4;color:#ecf6ff;font:600 clamp(13px,1.05vw,17px)/1.27 var(--body20);
+ padding:4px 8px;overflow-wrap:anywhere
+}
+#game-shell #zombi-shop .shop-tip20.talk23 b{color:#82ebcd}
+#game-shell #zombi-shop .lab-top .shop-tip20 .link23{
+ float:right;min-height:36px;margin-left:6px;padding:5px 10px;background:#1f4257;color:#ffd483;border-color:#ffc15c;cursor:pointer
+}
+#game-shell #zombi-shop .lab-card[data-teach] button.option23:enabled{
+ outline:2px solid #ffd179!important;outline-offset:-2px;box-shadow:inset 0 0 16px #fbbd4222!important
+}
+#game-shell #zombi-shop .lab-card[data-teach=bench] #bench-note{display:none}
+@media (orientation:portrait){
+ #game-shell.touch-play #zombi-screen .field-tip20.break23{width:min(94%,450px);top:calc(var(--commands-y,140px) + 60px)}
+ #game-shell.touch-play #zombi-screen .field-tip20.break23 .study23{grid-area:3/2/4/4;margin:0 0 3px;min-height:40px}
+}
+@media (max-height:520px) and (orientation:landscape){
+ #game-shell:not(.touch-play) #zombi-screen .field-tip20.break23{
+  bottom:28%;padding:5px 6px;gap:6px;width:min(56%,520px);font-size:13px
+ }
+ #game-shell #zombi-screen .field-tip20.break23 .study23{width:100%;min-height:34px;padding:5px 7px}
+}
+@media(max-width:720px),(max-height:540px){
+ #game-shell #zombi-shop .lab-top .shop-tip20.talk23{font-size:12px;padding:2px 6px}
+ #game-shell #zombi-shop .lab-card[data-teach=bench] .bench-layout{display:flex;flex-direction:column}
+ #game-shell #zombi-shop .lab-card[data-teach=bench] .bench-list{order:-1}
+}
+@media (max-width:540px){
+ #game-shell #zombi-shop .lab-card[data-teach] .filters20{display:flex;flex-flow:row nowrap;align-items:center}
+ #game-shell #zombi-shop .lab-card[data-teach] .shop-tip20.talk23{flex:1}
+ #game-shell #zombi-shop .lab-card[data-teach] .filters20 button{flex:0 0 26%;font-size:12px}
+}
+</style></head><body><div id="vk-boot">
  <div class="boot-image"></div>
  <section>
   <div class="boot-brand">КОТОСМЕНА</div>
@@ -4799,16 +4996,15 @@ window.kotoStart=(()=>{
   <h1 id="lab-name"><i>КОТОСМЕНА</i>Восстание<br><span>машин</span></h1>
  </div>
  <div id="entry">
-  <div><h2>Восстание машин</h2><p>Сбой запер котов на заводе. За дверью уже слышны машины. В игре есть сцены боя, вспышки и затемнение цеха. В 12–15 лет приглушены вспышки, отключена тряска экрана. От возраста зависит тон разговоров в команде.</p></div>
   <div class="entry-actions">
    <label for="game-language">Язык</label><select id="game-language" translate="no"><option lang="en" value="en">English</option><option lang="ru" value="ru">Русский</option><option lang="de" value="de">Deutsch</option><option lang="fr" value="fr">Français</option><option lang="uk" value="uk">Українська</option><option lang="be" value="be">Беларуская</option><option lang="es" value="es">Español</option><option lang="pt" value="pt">Português</option><option lang="it" value="it">Italiano</option><option lang="pl" value="pl">Polski</option><option lang="tr" value="tr">Türkçe</option><option lang="zh" value="zh">简体中文</option><option lang="ja" value="ja">日本語</option><option lang="ko" value="ko">한국어</option><option lang="id" value="id">Bahasa Indonesia</option></select>
    <label for="age-band">Ваш возраст</label>
    <select id="age-band"><option value="">Выберите возраст</option><option value="child">До 12 лет</option><option value="young">12–15 лет</option><option value="teen">16–17 лет</option><option value="adult">18 лет и старше</option></select>
-   <label id="ack"><input type="checkbox" id="permit"> <span>Подтверждаю возраст, принимаю условия игры. Если мне нет 18 лет, я получил разрешение родителя или опекуна.</span></label>
+   <label id="ack"><input type="checkbox" id="permit"> <span id="accept23"></span></label>
    <p id="entry-notice" hidden>В этой версии игра доступна с 12 лет.</p>
    <div id="gate20"><button id="proceed" disabled>Войти в игру</button><button id="menu20" disabled>В меню</button></div>
   </div>
-  <details><summary>Условия игры</summary><p>Игра предоставляется для личного некоммерческого использования. События вымышлены. При дискомфорте прервите игру. Игра не запрашивает дату рождения из аккаунта. Возрастная группа используется только в этой вкладке.</p></details>
+  <details><summary>Условия игры</summary><p id="terms23"></p><p id="effects23"></p><p>Игра предоставляется для личного некоммерческого использования. События вымышлены. При дискомфорте прервите игру. Игра не запрашивает дату рождения из аккаунта. Возрастная группа используется только в этой вкладке.</p></details>
  </div>
  <div class="home-profile">
   <div class="home-level"><b id="home-level"></b><small id="home-xp"></small><progress id="xp-bar" aria-label="Опыт до следующего уровня"></progress></div>
@@ -5002,7 +5198,7 @@ window.pikabuBoot.then(()=>{
  }
  const script=document.createElement('script');
  script.onerror=window.kotoStart.fail;
- script.src="game-8870883634ede9.js";
+ script.src="game-dbc9f435120467.js";
  document.head.append(script);
 }).catch(window.kotoStart.fail);
 </script></body></html>
